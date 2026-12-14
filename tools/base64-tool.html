@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Base64 Encoder & Decoder Online — Tools Collection Inventory</title>
+  <meta name="description" content="Encode text to Base64 or decode Base64 strings back to text online for free right in your browser with UTF-8 support and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Base64 Encoder & Decoder</h1>
+      <p>Convert plain text to Base64 or decode Base64 back to readable text right in your browser with full UTF-8 support and zero uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="base64Input"><strong>Input (Plain Text or Base64):</strong></label>
+        <textarea id="base64Input" rows="7" placeholder="Type or paste text to encode, or paste a Base64 string to decode..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="encodeBtn">Encode to Base64</button>
+        <button type="button" class="btn" id="decodeBtn">Decode from Base64</button>
+        <button type="button" class="btn" id="swapBtn">Swap Input / Output</button>
+        <button type="button" class="btn" id="copyBtn">Copy Output</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="base64Output"><strong>Output:</strong></label>
+        <textarea id="base64Output" rows="7" readonly placeholder="Result will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Enter text or Base64 above, then tap Encode or Decode.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Encode and Decode Base64 in Your Browser</h2>
+      <p>Base64 represents binary or text data using ASCII characters so it can pass safely through text-based configs, tokens, and data URLs. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste plain text or a Base64 string into the <strong>Input</strong> box.</li>
+        <li>Tap <strong>Encode to Base64</strong> or <strong>Decode from Base64</strong>.</li>
+        <li>Use <strong>Swap Input / Output</strong> to test the reverse conversion, or <strong>Copy Output</strong> to grab the result.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this support emojis and non-English text?</strong> Yes. It encodes and decodes UTF-8 bytes safely so accented letters, symbols, and emojis work cleanly.</p>
+      <p><strong>Is Base64 encryption?</strong> No. Base64 is an encoding format—anyone can decode a Base64 string, so never treat it as a secret password.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const base64Input = document.getElementById("base64Input");
+      const base64Output = document.getElementById("base64Output");
+      const encodeBtn = document.getElementById("encodeBtn");
+      const decodeBtn = document.getElementById("decodeBtn");
+      const swapBtn = document.getElementById("swapBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function encodeUtf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function decodeBase64ToUtf8(b64) {
+        const cleaned = b64.replace(/\s+/g, "");
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      encodeBtn.addEventListener("click", () => {
+        if (!base64Input.value) {
+          statusText.textContent = "Please enter some text to encode.";
+          return;
+        }
+        try {
+          base64Output.value = encodeUtf8ToBase64(base64Input.value);
+          statusText.textContent = `Encoded to Base64 (${base64Output.value.length} characters).`;
+        } catch (err) {
+          base64Output.value = "";
+          statusText.textContent = `Could not encode input: ${err.message}`;
+        }
+      });
+
+      decodeBtn.addEventListener("click", () => {
+        if (!base64Input.value.trim()) {
+          statusText.textContent = "Please paste a Base64 string to decode.";
+          return;
+        }
+        try {
+          base64Output.value = decodeBase64ToUtf8(base64Input.value);
+          statusText.textContent = "Decoded Base64 back to text.";
+        } catch (err) {
+          base64Output.value = "";
+          statusText.textContent = "Invalid Base64 input. Check characters and padding (=) and try again.";
+        }
+      });
+
+      swapBtn.addEventListener("click", () => {
+        if (!base64Output.value) {
+          statusText.textContent = "Nothing in Output to swap into Input.";
+          return;
+        }
+        base64Input.value = base64Output.value;
+        base64Output.value = "";
+        statusText.textContent = "Moved Output into Input.";
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!base64Output.value) {
+          statusText.textContent = "No output to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(base64Output.value);
+          statusText.textContent = "Output copied to clipboard.";
+        } catch (err) {
+          base64Output.select();
+          document.execCommand("copy");
+          statusText.textContent = "Output copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        base64Input.value = "";
+        base64Output.value = "";
+        statusText.textContent = "Cleared. Enter text or Base64 above to start.";
+      });
+    })();
+  </script>
+</body>
+</html>
