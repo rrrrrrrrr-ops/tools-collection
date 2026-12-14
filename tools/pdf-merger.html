@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Merger Online (Combine PDF Files) — AllInOneTools</title>
+  <meta name="description" content="Merge multiple PDF files into one document online for free right in your browser. Fast, private, and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online PDF Merger</h1>
+      <p>Combine two or more PDF files into a single PDF directly in your browser. Your documents never leave your device.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to choose 2 or more PDF files</strong></p>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple style="display:none;" />
+      </div>
+
+      <div id="selectedFiles" style="margin-bottom: 12px; color: var(--muted); font-size: 0.92rem;"></div>
+
+      <div class="controls">
+        <button type="button" class="btn" id="mergeBtn" disabled>Merge PDFs</button>
+        <button type="button" class="btn" id="clearBtn" style="background: var(--surface-hover); color: var(--text); border: 1px solid var(--border);" disabled>Clear Selection</button>
+      </div>
+
+      <p class="status-text" id="statusText">Select at least two PDF files to merge them in selection order.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Combine Multiple PDFs Into One File</h2>
+      <p>Whether you are combining scanned pages, invoices, assignments, or reports, merging PDFs into one file makes sharing and archiving much easier.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and choose multiple <strong>.pdf</strong> files in the order you want them joined.</li>
+        <li>Tap <strong>Merge PDFs</strong> to combine all pages into one document locally in your browser.</li>
+        <li>Tap <strong>Download Merged PDF</strong> to save the finished file to your phone or computer.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my PDFs uploaded to a server?</strong> No. `pdf-lib` merges the pages directly inside your browser so private files stay on your device.</p>
+      <p><strong>Can I combine more than two PDFs?</strong> Yes, you can select multiple PDFs at once and join them into a single file.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const pdfInput = document.getElementById("pdfInput");
+      const selectedFilesEl = document.getElementById("selectedFiles");
+      const mergeBtn = document.getElementById("mergeBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+      const downloadArea = document.getElementById("downloadArea");
+
+      let pdfFiles = [];
+
+      function renderFileList() {
+        downloadArea.innerHTML = "";
+        if (!pdfFiles.length) {
+          selectedFilesEl.innerHTML = "";
+          mergeBtn.disabled = true;
+          clearBtn.disabled = true;
+          statusText.textContent = "Select at least two PDF files to merge them in selection order.";
+          return;
+        }
+
+        clearBtn.disabled = false;
+        mergeBtn.disabled = pdfFiles.length < 2;
+
+        const items = pdfFiles
+          .map((f, idx) => `<li>${idx + 1}. ${f.name}</li>`)
+          .join("");
+        selectedFilesEl.innerHTML = `<strong>Selected PDFs (${pdfFiles.length}):</strong><ul style="padding-left:20px; margin-top:6px;">${items}</ul>`;
+        statusText.textContent =
+          pdfFiles.length < 2
+            ? "Select at least one more PDF file so there are two or more files to merge."
+            : "Ready to merge in the order listed above.";
+      }
+
+      dropzone.addEventListener("click", () => pdfInput.click());
+
+      pdfInput.addEventListener("change", (e) => {
+        const chosen = Array.from(e.target.files || []);
+        if (chosen.length) {
+          pdfFiles = chosen;
+          renderFileList();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        pdfFiles = [];
+        pdfInput.value = "";
+        renderFileList();
+      });
+
+      mergeBtn.addEventListener("click", async () => {
+        if (pdfFiles.length < 2) return;
+        mergeBtn.disabled = true;
+        clearBtn.disabled = true;
+        downloadArea.innerHTML = "";
+        statusText.textContent = "Merging PDF files in your browser...";
+
+        try {
+          const { PDFDocument } = PDFLib;
+          const mergedPdf = await PDFDocument.create();
+
+          for (const file of pdfFiles) {
+            const bytes = await file.arrayBuffer();
+            const donorPdf = await PDFDocument.load(bytes);
+            const copiedPages = await mergedPdf.copyPages(donorPdf, donorPdf.getPageIndices());
