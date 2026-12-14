@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Text Diff & Compare Tool Online (Line-by-Line) — Tools Collection Inventory</title>
+  <meta name="description" content="Compare two blocks of text, code, or configs line by line online for free right in your browser to highlight additions and deletions with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Text Diff & Compare Tool</h1>
+      <p>Paste original and modified text or code below to highlight added, removed, and unchanged lines right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="originalText"><strong>Original Text:</strong></label>
+          <textarea id="originalText" rows="8" placeholder="Paste original text or code here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.9rem; line-height:1.5;"></textarea>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="modifiedText"><strong>Modified Text:</strong></label>
+          <textarea id="modifiedText" rows="8" placeholder="Paste updated text or code here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.9rem; line-height:1.5;"></textarea>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label><input type="checkbox" id="ignoreWhitespace" /> Ignore leading/trailing spaces</label>
+        <label><input type="checkbox" id="ignoreCase" /> Ignore case</label>
+        <button type="button" class="btn" id="compareBtn">Compare Texts</button>
+        <button type="button" class="btn" id="swapBtn">Swap</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div id="diffOutputWrap" style="margin-top: 14px; display: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg);">
+        <div id="diffOutput" style="max-height: 420px; overflow: auto; font-family: monospace; font-size: 0.9rem; line-height: 1.55;"></div>
+      </div>
+
+      <p class="status-text" id="statusText">Paste two texts above and tap Compare Texts.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Compare Two Texts Line by Line</h2>
+      <p>Spotting subtle edits between two drafts, JSON payloads, or source code snippets is fast when additions and deletions are color-coded. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste the older version into <strong>Original Text</strong> and the newer version into <strong>Modified Text</strong>.</li>
+        <li>Optionally check <strong>Ignore leading/trailing spaces</strong> or <strong>Ignore case</strong>.</li>
+        <li>Tap <strong>Compare Texts</strong> to inspect added (green <code>+</code>) and removed (red <code>-</code>) lines.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my text or code uploaded anywhere?</strong> No. The line comparison algorithm runs 100% locally in your browser.</p>
+      <p><strong>How are lines matched?</strong> It uses a Longest Common Subsequence (LCS) diff algorithm to align unchanged lines and isolate insertions and deletions cleanly.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const originalText = document.getElementById("originalText");
+      const modifiedText = document.getElementById("modifiedText");
+      const ignoreWhitespace = document.getElementById("ignoreWhitespace");
+      const ignoreCase = document.getElementById("ignoreCase");
+      const compareBtn = document.getElementById("compareBtn");
+      const swapBtn = document.getElementById("swapBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const diffOutputWrap = document.getElementById("diffOutputWrap");
+      const diffOutput = document.getElementById("diffOutput");
+      const statusText = document.getElementById("statusText");
+
+      function normalizeLine(line) {
+        let out = line;
+        if (ignoreWhitespace.checked) out = out.trim();
+        if (ignoreCase.checked) out = out.toLowerCase();
+        return out;
+      }
+
+      function computeLineDiff(linesA, linesB) {
+        const m = linesA.length;
+        const n = linesB.length;
+        const normA = linesA.map(normalizeLine);
+        const normB = linesB.map(normalizeLine);
+
+        const dp = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
+
+        for (let i = m - 1; i >= 0; i--) {
+          for (let j = n - 1; j >= 0; j--) {
+            if (normA[i] === normB[j]) {
+              dp[i][j] = dp[i + 1][j + 1] + 1;
+            } else {
+              dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+            }
+          }
+        }
+
+        const ops = [];
+        let i = 0;
+        let j = 0;
+        while (i < m && j < n) {
+          if (normA[i] === normB[j]) {
+            ops.push({ type: "same", text: linesA[i], lineA: i + 1, lineB: j + 1 });
+            i++;
+            j++;
+          } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            ops.push({ type: "del", text: linesA[i], lineA: i + 1, lineB: "" });
+            i++;
+          } else {
+            ops.push({ type: "add", text: linesB[j], lineA: "", lineB: j + 1 });
+            j++;
+          }
+        }
+        while (i < m) {
+          ops.push({ type: "del", text: linesA[i], lineA: i + 1, lineB: "" });
+          i++;
+        }
+        while (j < n) {
+          ops.push({ type: "add", text: linesB[j], lineA: "", lineB: j + 1 });
+          j++;
+        }
+        return ops;
+      }
+
+      function compare() {
+        const rawA = originalText.value.replace(/\r\n/g, "\n");
+        const rawB = modifiedText.value.replace(/\r\n/g, "\n");
+
+        if (!rawA && !rawB) {
+          diffOutputWrap.style.display = "none";
+          statusText.textContent = "Paste text into Original or Modified above first.";
+          return;
+        }
+
+        const linesA = rawA === "" ? [] : rawA.split("\n");
+        const linesB = rawB === "" ? [] : rawB.split("\n");
+
+        if (linesA.length * linesB.length > 2500000) {
+          statusText.textContent = "Text is too large for in-browser line diff (keep each side under ~1,500 lines).";
+          return;
+        }
+
+        const ops = computeLineDiff(linesA, linesB);
+        diffOutput.innerHTML = "";
+
+        let added = 0;
+        let removed = 0;
+        let unchanged = 0;
+
+        ops.forEach((op) => {
+          const row = document.createElement("div");
+          row.style.display = "grid";
+          row.style.gridTemplateColumns = "44px 44px 24px 1fr";
+          row.style.padding = "2px 8px";
+          row.style.whiteSpace = "pre-wrap";
+          row.style.wordBreak = "break-word";
+
+          if (op.type === "add") {
+            added++;
+            row.style.background = "rgba(34, 197, 94, 0.16)";
+          } else if (op.type === "del") {
+            removed++;
+            row.style.background = "rgba(239, 68, 68, 0.16)";
+          } else {
+            unchanged++;
+          }
+
+          const colA = document.createElement("span");
+          colA.style.color = "var(--muted)";
+          colA.textContent = op.lineA;
+
+          const colB = document.createElement("span");
+          colB.style.color = "var(--muted)";
+          colB.textContent = op.lineB;
+
+          const sign = document.createElement("span");
+          sign.style.fontWeight = "700";
+          sign.textContent = op.type === "add" ? "+" : op.type === "del" ? "-" : " ";
+
+          const content = document.createElement("span");
+          content.textContent = op.text || " ";
+
+          row.appendChild(colA);
+          row.appendChild(colB);
+          row.appendChild(sign);
+          row.appendChild(content);
+          diffOutput.appendChild(row);
+        });
+
+        diffOutputWrap.style.display = "block";
+        statusText.textContent = `Comparison complete: +${added} added, -${removed} removed, ${unchanged} unchanged.`;
+      }
+
+      compareBtn.addEventListener("click", compare);
+
+      swapBtn.addEventListener("click", () => {
+        const temp = originalText.value;
+        originalText.value = modifiedText.value;
+        modifiedText.value = temp;
+        if (originalText.value || modifiedText.value) compare();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        originalText.value = "";
+        modifiedText.value = "";
+        diffOutput.innerHTML = "";
+        diffOutputWrap.style.display = "none";
+        statusText.textContent = "Cleared. Paste two texts above to compare.";
+      });
+    })();
+  </script>
+</body>
+</html>
