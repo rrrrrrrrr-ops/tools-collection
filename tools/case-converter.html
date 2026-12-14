@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Text Case Converter (Title Case, UPPERCASE, camelCase) — Tools Collection Inventory</title>
+  <meta name="description" content="Convert text between Title Case, UPPERCASE, lowercase, Sentence case, camelCase, snake_case, and kebab-case online for free with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Text Case Converter</h1>
+      <p>Transform headings, paragraphs, variable names, and slugs into the exact text case you need right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="caseInput"><strong>Input Text:</strong></label>
+        <textarea id="caseInput" rows="6" placeholder="Type or paste your text here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" data-mode="sentence">Sentence case</button>
+        <button type="button" class="btn" data-mode="lower">lowercase</button>
+        <button type="button" class="btn" data-mode="upper">UPPERCASE</button>
+        <button type="button" class="btn" data-mode="title">Title Case</button>
+        <button type="button" class="btn" data-mode="camel">camelCase</button>
+        <button type="button" class="btn" data-mode="snake">snake_case</button>
+        <button type="button" class="btn" data-mode="kebab">kebab-case</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px;">
+        <label for="caseOutput"><strong>Converted Text:</strong></label>
+        <textarea id="caseOutput" rows="6" readonly placeholder="Converted text will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="copyBtn">Copy Output</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <p class="status-text" id="statusText">Enter text above and pick a case conversion button.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert Text Case in Your Browser</h2>
+      <p>Switching between article headlines, normal sentences, and code-friendly identifiers like <code>snake_case</code> or <code>kebab-case</code> saves repetitive editing. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Type or paste your text into the <strong>Input Text</strong> box.</li>
+        <li>Tap any case button to generate the converted version below.</li>
+        <li>Tap <strong>Copy Output</strong> to paste it wherever you need it.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does my text get uploaded anywhere?</strong> No. All formatting runs locally in JavaScript inside your browser.</p>
+      <p><strong>What is kebab-case best for?</strong> URL slugs, CSS class names, and clean file names.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const caseInput = document.getElementById("caseInput");
+      const caseOutput = document.getElementById("caseOutput");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function splitWords(str) {
+        const spaced = str
+          .replace(/([a-z\d])([A-Z])/g, "$1 $2")
+          .replace(/[_-]+/g, " ")
+          .replace(/[^\p{L}\p{N}]+/gu, " ")
+          .trim();
+        return spaced ? spaced.split(/\s+/) : [];
+      }
+
+      function toSentenceCase(str) {
+        const lower = str.toLowerCase();
+        return lower.replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (ch) => ch.toUpperCase());
+      }
+
+      function toTitleCase(str) {
+        return str
+          .toLowerCase()
+          .replace(/(^|[\s([{"'“‘/\\-])(\p{L})/gu, (match, prefix, letter) => prefix + letter.toUpperCase());
+      }
+
+      function toCamelCase(str) {
+        const words = splitWords(str);
+        if (!words.length) return "";
+        return words
+          .map((w, idx) => {
+            const lower = w.toLowerCase();
+            if (idx === 0) return lower;
+            return lower.charAt(0).toUpperCase() + lower.slice(1);
+          })
+          .join("");
+      }
+
+      function toSnakeCase(str) {
+        return splitWords(str).map((w) => w.toLowerCase()).join("_");
+      }
+
+      function toKebabCase(str) {
+        return splitWords(str).map((w) => w.toLowerCase()).join("-");
+      }
+
+      function convert(mode) {
+        const input = caseInput.value;
+        if (!input.trim()) {
+          statusText.textContent = "Please enter some text first.";
+          return;
+        }
+
+        let result = input;
+        let label = mode;
+
+        switch (mode) {
+          case "sentence":
+            result = toSentenceCase(input);
+            label = "Sentence case";
+            break;
+          case "lower":
+            result = input.toLowerCase();
+            label = "lowercase";
+            break;
+          case "upper":
+            result = input.toUpperCase();
+            label = "UPPERCASE";
+            break;
+          case "title":
+            result = toTitleCase(input);
+            label = "Title Case";
+            break;
+          case "camel":
+            result = toCamelCase(input);
+            label = "camelCase";
+            break;
+          case "snake":
+            result = toSnakeCase(input);
+            label = "snake_case";
+            break;
+          case "kebab":
+            result = toKebabCase(input);
+            label = "kebab-case";
+            break;
+        }
+
+        caseOutput.value = result;
+        statusText.textContent = `Converted to ${label}.`;
+      }
+
+      document.querySelectorAll("button[data-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => convert(btn.dataset.mode));
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!caseOutput.value) {
+          statusText.textContent = "No converted text to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(caseOutput.value);
+          statusText.textContent = "Converted text copied to clipboard.";
+        } catch (err) {
+          caseOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Converted text copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        caseInput.value = "";
+        caseOutput.value = "";
+        statusText.textContent = "Cleared. Enter text above to start.";
+      });
+    })();
+  </script>
+</body>
+</html>
