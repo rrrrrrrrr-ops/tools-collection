@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Image Compressor Online (JPG, PNG, WebP) — AllInOneTools</title>
+  <meta name="description" content="Compress JPG, PNG, and WebP images online for free in your browser. Reduce photo file size fast with zero uploads and complete privacy." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Image Compressor</h1>
+      <p>Shrink JPG, PNG, and WebP file sizes right on your device. Your photos never leave your phone or computer.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to choose an image</strong> (JPG, PNG, or WebP)</p>
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+      </div>
+
+      <div class="controls">
+        <label for="qualityRange">Quality: <strong id="qualityVal">75%</strong></label>
+        <input type="range" id="qualityRange" min="10" max="95" value="75" />
+
+        <label for="formatSelect">Output Format:</label>
+        <select id="formatSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="image/jpeg">JPG (Smallest size)</option>
+          <option value="image/webp">WebP (Modern &amp; sharp)</option>
+        </select>
+
+        <button type="button" class="btn" id="compressBtn" disabled>Compress Image</button>
+      </div>
+
+      <p class="status-text" id="statusText">Select an image to start compressing.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Compress Images Online for Free</h2>
+      <p>Large photo files slow down websites, fill up phone storage, and fail upload size limits on forms. Our browser-based image compressor reduces file weight in seconds without sending your photos to an external server.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and pick any JPG, PNG, or WebP image from your device.</li>
+        <li>Adjust the <strong>Quality</strong> slider (70%–80% usually cuts file size in half with minimal visible change).</li>
+        <li>Choose JPG or WebP output and tap <strong>Compress Image</strong> to download your smaller file.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my photos uploaded to a server?</strong> No. Everything runs locally inside your browser using HTML5 Canvas, so your images stay 100% private.</p>
+      <p><strong>Does it work on Android and iPhone?</strong> Yes, it works directly in mobile Chrome, Safari, and other modern browsers with no app install.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const imageInput = document.getElementById("imageInput");
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityVal = document.getElementById("qualityVal");
+      const formatSelect = document.getElementById("formatSelect");
+      const compressBtn = document.getElementById("compressBtn");
+      const statusText = document.getElementById("statusText");
+      const downloadArea = document.getElementById("downloadArea");
+
+      let selectedFile = null;
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      dropzone.addEventListener("click", () => imageInput.click());
+
+      imageInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        selectedFile = file;
+        compressBtn.disabled = false;
+        downloadArea.innerHTML = "";
+        statusText.textContent = `Loaded: ${file.name} (${formatBytes(file.size)})`;
+      });
+
+      qualityRange.addEventListener("input", () => {
+        qualityVal.textContent = qualityRange.value + "%";
+      });
+
+      compressBtn.addEventListener("click", () => {
+        if (!selectedFile) return;
+        statusText.textContent = "Compressing image...";
+        downloadArea.innerHTML = "";
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+
+            const mimeType = formatSelect.value;
+            const quality = parseInt(qualityRange.value, 10) / 100;
+            const ext = mimeType === "image/webp" ? "webp" : "jpg";
+
+            canvas.toBlob(
+              function (blob) {
+                if (!blob) {
+                  statusText.textContent = "Compression failed. Please try another image.";
+                  return;
+                }
+                const savedPercent = Math.max(
+                  0,
+                  Math.round(((selectedFile.size - blob.size) / selectedFile.size) * 100)
+                );
+                const url = URL.createObjectURL(blob);
+                const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
+
+                statusText.textContent = `Done! Original: ${formatBytes(selectedFile.size)} → Compressed: ${formatBytes(blob.size)} (${savedPercent}% smaller)`;
+                downloadArea.innerHTML = `<a class="btn" href="${url}" download="${baseName}-compressed.${ext}">Download Compressed Image</a>`;
+              },
+              mimeType,
+              quality
+            );
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(selectedFile);
+      });
+    })();
+  </script>
+</body>
+</html>
