@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Video Compressor Online (Reduce Video File Size) — AllInOneTools</title>
+  <meta name="description" content="Compress video files online for free right in your browser. Lower resolution and bitrate to shrink file size fast with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Video Compressor</h1>
+      <p>Reduce video file size by adjusting max width and target bitrate right in your browser. Your videos never leave your device.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to choose a video file</strong> (MP4, WebM, MOV)</p>
+        <input type="file" id="videoInput" accept="video/*" style="display:none;" />
+      </div>
+
+      <video id="sourceVideo" playsinline muted controls style="width:100%; max-height:240px; border-radius:8px; background:#000; display:none; margin-bottom:14px;"></video>
+
+      <div class="controls">
+        <label for="maxWidthSelect">Max Width:</label>
+        <select id="maxWidthSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="480">480p width (Smallest)</option>
+          <option value="720" selected>720p width (Balanced)</option>
+          <option value="1080">1080p width (High)</option>
+        </select>
+
+        <label for="bitrateSelect">Bitrate:</label>
+        <select id="bitrateSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="800000">0.8 Mbps (Compact)</option>
+          <option value="1500000" selected>1.5 Mbps (Medium)</option>
+          <option value="2500000">2.5 Mbps (Clearer)</option>
+        </select>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn" id="compressBtn" disabled>Compress Video</button>
+        <button type="button" class="btn" id="stopBtn" style="background:#ef4444; color:#fff; display:none;">Stop</button>
+      </div>
+
+      <canvas id="compCanvas" style="display:none;"></canvas>
+
+      <p class="status-text" id="statusText">Choose a video file to start compressing.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Compress Large Videos in Your Browser</h2>
+      <p>Large video files can be slow to send over chat apps, email, or upload forms. Lowering the frame width and bitrate reduces file size locally in your browser without server costs.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and choose a video file from your device.</li>
+        <li>Pick a <strong>Max Width</strong> (such as 720p width) and <strong>Bitrate</strong> (such as 1.5 Mbps).</li>
+        <li>Tap <strong>Compress Video</strong> and wait until playback finishes, then download the compressed file.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my videos uploaded to a server?</strong> No. Everything runs locally in your browser using Canvas and MediaRecorder.</p>
+      <p><strong>How do I get the smallest file size?</strong> Choose <strong>480p width</strong> and <strong>0.8 Mbps</strong> for chat apps and quick previews.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const videoInput = document.getElementById("videoInput");
+      const sourceVideo = document.getElementById("sourceVideo");
+      const maxWidthSelect = document.getElementById("maxWidthSelect");
+      const bitrateSelect = document.getElementById("bitrateSelect");
+      const compressBtn = document.getElementById("compressBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const canvas = document.getElementById("compCanvas");
+      const statusText = document.getElementById("statusText");
+      const downloadArea = document.getElementById("downloadArea");
+
+      const ctx = canvas.getContext("2d");
+      let mediaRecorder = null;
+      let chunks = [];
+      let animId = null;
+      let selectedFile = null;
+
+      function formatMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      dropzone.addEventListener("click", () => videoInput.click());
+
+      videoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        selectedFile = file;
+        sourceVideo.src = URL.createObjectURL(file);
+        sourceVideo.style.display = "block";
+        downloadArea.innerHTML = "";
+        compressBtn.disabled = false;
+        statusText.textContent = `Loaded "${file.name}" (${formatMB(file.size)}). Choose compression settings and tap Compress Video.`;
+      });
+
+      function pickMimeType() {
+        const candidates = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+          "video/mp4"
+        ];
+        if (typeof MediaRecorder === "undefined") return "";
+        for (const type of candidates) {
+          if (MediaRecorder.isTypeSupported(type)) return type;
+        }
+        return "";
+      }
+
+      function drawScaledFrame() {
+        ctx.drawImage(sourceVideo, 0, 0, canvas.width, canvas.height);
+        if (!sourceVideo.paused && !sourceVideo.ended) {
+          animId = requestAnimationFrame(drawScaledFrame);
+        }
+      }
+
+      function finishCompression(mimeType) {
+        if (animId) cancelAnimationFrame(animId);
+        sourceVideo.pause();
+        compressBtn.disabled = false;
+        stopBtn.style.display = "none";
+
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        if (!blob.size) {
+          statusText.textContent = "Compression produced no output. Try another video or browser.";
+          return;
+        }
+
+        const ext = (mimeType || "").includes("mp4") ? "mp4" : "webm";
+        const url = URL.createObjectURL(blob);
+        const baseName = (selectedFile?.name || "video").replace(/\.[^/.]+$/, "");
+        const ratioText = selectedFile
+          ? `Original: ${formatMB(selectedFile.size)} → Output: ${formatMB(blob.size)}`
+          : `Output: ${formatMB(blob.size)}`;
+
+        statusText.textContent = `Done! ${ratioText}`;
+        downloadArea.innerHTML = `
+          <video controls src="${url}" style="display:block; width:100%; max-width:420px; border-radius:8px; margin-bottom:12px;"></video>
+          <a class="btn" href="${url}" download="${baseName}-compressed.${ext}">Download Compressed Video (.${ext})</a>
+        `;
+      }
+
+      compressBtn.addEventListener("click", () => {
+        if (!sourceVideo.src || typeof MediaRecorder === "undefined") {
+          statusText.textContent = "Video compression is not supported in this browser.";
+          return;
+        }
+
+        const vw = sourceVideo.videoWidth || 1280;
+        const vh = sourceVideo.videoHeight || 720;
+        const maxW = parseInt(maxWidthSelect.value, 10) || 720;
+        const targetW = Math.min(vw, maxW);
+        const targetH = Math.max(2, Math.round((vh / vw) * targetW));
+        const evenW = targetW % 2 === 0 ? targetW : targetW - 1;
+        const evenH = targetH % 2 === 0 ? targetH : targetH - 1;
+
+        canvas.width = evenW;
+        canvas.height = evenH;
+
+        const videoStream = canvas.captureStream(24);
+        const combinedTracks = [...videoStream.getVideoTracks()];
+
+        if (typeof sourceVideo.captureStream === "function") {
+          const srcStream = sourceVideo.captureStream();
+          combinedTracks.push(...srcStream.getAudioTracks());
+        }
+
+        const outStream = new MediaStream(combinedTracks);
+        const mimeType = pickMimeType();
+        const videoBitsPerSecond = parseInt(bitrateSelect.value, 10) || 1500000;
+
+        chunks = [];
+        downloadArea.innerHTML = "";
+        compressBtn.disabled = true;
+        stopBtn.style.display = "inline-block";
+        statusText.textContent = `Compressing to ${evenW}x${evenH}... letting video play through.`;
+
+        try {
+          const opts = { videoBitsPerSecond };
+          if (mimeType) opts.mimeType = mimeType;
+          mediaRecorder = new MediaRecorder(outStream, opts);
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(outStream);
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => finishCompression(mediaRecorder.mimeType || mimeType);
+
+        sourceVideo.currentTime = 0;
+        sourceVideo.onended = () => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        };
+
+        mediaRecorder.start();
+        sourceVideo.play().then(() => {
+          drawScaledFrame();
+        }).catch(() => {
+          statusText.textContent = "Playback was blocked. Tap play on the video preview to start compression.";
+          compressBtn.disabled = false;
+          stopBtn.style.display = "none";
+        });
+      });
+
+      stopBtn.addEventListener("click", () => {
+        sourceVideo.pause();
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
