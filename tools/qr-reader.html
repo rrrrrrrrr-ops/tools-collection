@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Online QR Code Reader & Scanner (From Image) — Tools Collection Inventory</title>
+  <meta name="description" content="Scan and decode QR codes from PNG, JPG, or WebP images online for free right in your browser with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online QR Code Reader & Scanner</h1>
+      <p>Upload an image containing a QR code to read its text, Wi-Fi info, or link directly in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="qrImageInput"><strong>Select an Image Containing a QR Code:</strong></label>
+        <input type="file" id="qrImageInput" accept="image/*" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div id="previewWrap" style="margin-top: 14px; display: none; text-align: center;">
+        <img id="qrPreviewImg" alt="Uploaded QR code image" style="max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px;">
+        <label for="decodedOutput"><strong>Decoded QR Content:</strong></label>
+        <textarea id="decodedOutput" rows="4" readonly placeholder="Decoded QR text or URL will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <a class="btn" id="openLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none; text-decoration: none;">Open Link</a>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a QR code image above to decode it locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Read or Decode a QR Code From an Image</h2>
+      <p>Screenshots, saved flyers, and photos often contain QR codes you want to inspect without pointing a camera at another screen. Everything is decoded locally inside your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select a PNG, JPG, or WebP image containing a clear QR code.</li>
+        <li>The scanner reads the image on a local canvas and extracts the hidden text or link.</li>
+        <li>Tap <strong>Copy Result</strong> to copy the content, or tap <strong>Open Link</strong> if it is a web address.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my QR image sent to any server?</strong> No. Image reading and QR decoding happen 100% locally in your browser.</p>
+      <p><strong>Why did a blurry or low-contrast QR code fail to scan?</strong> Try cropping tightly around the QR code or using a sharper screenshot with clear contrast against the background.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const qrImageInput = document.getElementById("qrImageInput");
+      const previewWrap = document.getElementById("previewWrap");
+      const qrPreviewImg = document.getElementById("qrPreviewImg");
+      const decodedOutput = document.getElementById("decodedOutput");
+      const copyBtn = document.getElementById("copyBtn");
+      const openLinkBtn = document.getElementById("openLinkBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function updateLinkButton(text) {
+        const trimmed = text.trim();
+        if (/^https?:\/\/\S+$/i.test(trimmed)) {
+          openLinkBtn.href = trimmed;
+          openLinkBtn.style.display = "inline-block";
+        } else {
+          openLinkBtn.href = "#";
+          openLinkBtn.style.display = "none";
+        }
+      }
+
+      function decodeImageElement(img) {
+        if (typeof window.jsQR !== "function") {
+          statusText.textContent = "QR decoder library failed to load. Check your connection and refresh.";
+          return;
+        }
+
+        const maxDim = 1200;
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: "attemptBoth"
+        });
+
+        if (code && code.data) {
+          decodedOutput.value = code.data;
+          updateLinkButton(code.data);
+          statusText.textContent = "QR code decoded successfully.";
+        } else {
+          decodedOutput.value = "";
+          updateLinkButton("");
+          statusText.textContent = "No QR code detected. Try a clearer or cropped image.";
+        }
+      }
+
+      qrImageInput.addEventListener("change", () => {
+        const file = qrImageInput.files && qrImageInput.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            qrPreviewImg.src = e.target.result;
+            previewWrap.style.display = "block";
+            decodeImageElement(img);
+          };
+          img.onerror = () => {
+            statusText.textContent = "Could not load that image file.";
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!decodedOutput.value) {
+          statusText.textContent = "No decoded content to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(decodedOutput.value);
+          statusText.textContent = "Decoded content copied to clipboard.";
+        } catch (err) {
+          decodedOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Decoded content copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        qrImageInput.value = "";
+        qrPreviewImg.src = "";
+        previewWrap.style.display = "none";
+        decodedOutput.value = "";
+        updateLinkButton("");
+        statusText.textContent = "Cleared. Choose a QR code image above to decode.";
+      });
+    })();
+  </script>
+</body>
+</html>
