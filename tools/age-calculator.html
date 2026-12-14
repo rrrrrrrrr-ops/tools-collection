@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Age Calculator & Date Difference Calculator Online — Tools Collection Inventory</title>
+  <meta name="description" content="Calculate exact age in years, months, and days, total days between dates, and next birthday countdown online for free right in your browser." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Age & Date Difference Calculator</h1>
+      <p>Find exact age in years, months, and days or measure the duration between any two dates right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="startDate"><strong>Date of Birth / Start Date:</strong></label>
+          <input type="date" id="startDate" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; font-size:1rem;" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="endDate"><strong>Target Date (Defaults to Today):</strong></label>
+          <input type="date" id="endDate" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; font-size:1rem;" />
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="calcBtn">Calculate</button>
+        <button type="button" class="btn" id="todayBtn">Reset End Date to Today</button>
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px;">
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Exact Duration</div>
+          <div id="exactResult" style="font-size: 1.15rem; font-weight: 700;">—</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Total Days</div>
+          <div id="totalDays" style="font-size: 1.15rem; font-weight: 700;">—</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Total Weeks</div>
+          <div id="totalWeeks" style="font-size: 1.15rem; font-weight: 700;">—</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Next Anniversary / Birthday</div>
+          <div id="nextBirthday" style="font-size: 1.15rem; font-weight: 700;">—</div>
+        </div>
+      </div>
+
+      <p class="status-text" id="statusText">Select a start date or date of birth above to calculate.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Calculate Exact Age and Date Differences</h2>
+      <p>Whether you are checking exact age for forms, measuring project timelines, or counting days until an upcoming birthday, this calculator handles leap years and varying month lengths automatically in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Pick your <strong>Date of Birth / Start Date</strong>.</li>
+        <li>Leave <strong>Target Date</strong> set to today for current age, or pick any past or future date to compare two dates.</li>
+        <li>Tap <strong>Calculate</strong> to view years, months, days, total days, total weeks, and days until the next anniversary.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my birth date saved or uploaded?</strong> No. All date calculations run locally in your browser with zero server storage.</p>
+      <p><strong>How are leap years handled?</strong> Calendar month and day differences use exact UTC calendar dates, including February 29 in leap years.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const startDateInput = document.getElementById("startDate");
+      const endDateInput = document.getElementById("endDate");
+      const calcBtn = document.getElementById("calcBtn");
+      const todayBtn = document.getElementById("todayBtn");
+      const copyBtn = document.getElementById("copyBtn");
+
+      const exactResult = document.getElementById("exactResult");
+      const totalDaysEl = document.getElementById("totalDays");
+      const totalWeeksEl = document.getElementById("totalWeeks");
+      const nextBirthdayEl = document.getElementById("nextBirthday");
+      const statusText = document.getElementById("statusText");
+
+      let lastSummary = "";
+
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseUtcDate(iso) {
+        if (!iso) return null;
+        const parts = iso.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      }
+
+      function daysInUtcMonth(year, monthIndex) {
+        return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+      }
+
+      function calculate() {
+        const start = parseUtcDate(startDateInput.value);
+        const end = parseUtcDate(endDateInput.value);
+
+        if (!start || !end) {
+          statusText.textContent = "Please choose both a start date and a target date.";
+          return;
+        }
+
+        if (end < start) {
+          exactResult.textContent = "—";
+          totalDaysEl.textContent = "—";
+          totalWeeksEl.textContent = "—";
+          nextBirthdayEl.textContent = "—";
+          lastSummary = "";
+          statusText.textContent = "Target date must be on or after the start date.";
+          return;
+        }
+
+        let years = end.getUTCFullYear() - start.getUTCFullYear();
+        let months = end.getUTCMonth() - start.getUTCMonth();
+        let days = end.getUTCDate() - start.getUTCDate();
+
+        if (days < 0) {
+          months -= 1;
+          const prevMonthYear = end.getUTCMonth() === 0 ? end.getUTCFullYear() - 1 : end.getUTCFullYear();
+          const prevMonthIndex = end.getUTCMonth() === 0 ? 11 : end.getUTCMonth() - 1;
+          days += daysInUtcMonth(prevMonthYear, prevMonthIndex);
+        }
+
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+
+        const msPerDay = 86400000;
+        const totalDays = Math.round((end - start) / msPerDay);
+        const fullWeeks = Math.floor(totalDays / 7);
+        const remDays = totalDays % 7;
+
+        const birthMonth = start.getUTCMonth();
+        const birthDay = start.getUTCDate();
+
+        function makeAnniversary(yr) {
+          const maxDay = daysInUtcMonth(yr, birthMonth);
+          return new Date(Date.UTC(yr, birthMonth, Math.min(birthDay, maxDay)));
+        }
+
+        let nextAnniv = makeAnniversary(end.getUTCFullYear());
+        if (nextAnniv < end) {
+          nextAnniv = makeAnniversary(end.getUTCFullYear() + 1);
+        }
+        const daysUntilNext = Math.round((nextAnniv - end) / msPerDay);
+
+        const exactText = `${years}y ${months}m ${days}d`;
+        exactResult.textContent = exactText;
+        totalDaysEl.textContent = totalDays.toLocaleString();
+        totalWeeksEl.textContent = remDays > 0 ? `${fullWeeks.toLocaleString()}w ${remDays}d` : `${fullWeeks.toLocaleString()} weeks`;
+        nextBirthdayEl.textContent = daysUntilNext === 0 ? "Today!" : `In ${daysUntilNext} ${daysUntilNext === 1 ? "day" : "days"}`;
+
+        lastSummary = `${exactText} (${totalDays.toLocaleString()} total days)`;
+        statusText.textContent = `Duration: ${years} years, ${months} months, ${days} days (${totalDays.toLocaleString()} total days).`;
+      }
+
+      todayBtn.addEventListener("click", () => {
+        endDateInput.value = getTodayIso();
+        if (startDateInput.value) calculate();
+      });
+
+      calcBtn.addEventListener("click", calculate);
+      startDateInput.addEventListener("change", calculate);
+      endDateInput.addEventListener("change", calculate);
+
+      copyBtn.addEventListener("click", async () => {
+        if (!lastSummary) {
+          statusText.textContent = "Calculate a date difference first.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastSummary);
+          statusText.textContent = `Copied "${lastSummary}" to clipboard.`;
+        } catch (err) {
+          statusText.textContent = `Summary: ${lastSummary}`;
+        }
+      });
+
+      endDateInput.value = getTodayIso();
+    })();
+  </script>
+</body>
+</html>
