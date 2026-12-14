@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Image Resizer Online (Resize JPG, PNG & WebP) — Tools Collection Inventory</title>
+  <meta name="description" content="Resize JPG, PNG, and WebP images by exact width and height or percentage online for free right in your browser with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Image Resizer</h1>
+      <p>Resize images to exact pixel dimensions or scale by percentage right in your browser with aspect-ratio lock and zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="imageInput"><strong>Select an Image (JPG, PNG, WebP):</strong></label>
+        <input type="file" id="imageInput" accept="image/*" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="widthInput"><strong>Width (px):</strong></label>
+          <input type="number" id="widthInput" min="1" max="10000" placeholder="Width" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="heightInput"><strong>Height (px):</strong></label>
+          <input type="number" id="heightInput" min="1" max="10000" placeholder="Height" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="scaleSelect"><strong>Quick Scale:</strong></label>
+          <select id="scaleSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="">Custom dimensions</option>
+            <option value="0.25">25%</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100% (Original)</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="formatSelect"><strong>Output Format:</strong></label>
+          <select id="formatSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="image/png" selected>PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label><input type="checkbox" id="lockRatio" checked /> Lock aspect ratio</label>
+        <button type="button" class="btn" id="resizeBtn" disabled>Resize & Download</button>
+      </div>
+
+      <div id="previewWrap" style="margin-top: 14px; display: none; text-align: center;">
+        <img id="previewImg" alt="Selected preview" style="max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border);" />
+      </div>
+
+      <p class="status-text" id="statusText">Choose an image file above to inspect its dimensions and resize it.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Resize Images Online Without Uploading</h2>
+      <p>Whether you need a smaller profile photo, exact social media dimensions, or lightweight blog images, this tool resizes photos locally using HTML5 Canvas so your files never leave your device.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select a JPG, PNG, or WebP file from your phone or computer.</li>
+        <li>Enter a custom width or height (with aspect ratio locked automatically) or pick a percentage preset.</li>
+        <li>Choose your output format and tap <strong>Resize & Download</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my photos uploaded to a server?</strong> No. All image decoding and resizing run 100% inside your browser.</p>
+      <p><strong>What happens when exporting transparent PNGs to JPG?</strong> Because JPG does not support transparency, transparent areas automatically fill with a clean white background.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const imageInput = document.getElementById("imageInput");
+      const widthInput = document.getElementById("widthInput");
+      const heightInput = document.getElementById("heightInput");
+      const scaleSelect = document.getElementById("scaleSelect");
+      const formatSelect = document.getElementById("formatSelect");
+      const lockRatio = document.getElementById("lockRatio");
+      const resizeBtn = document.getElementById("resizeBtn");
+      const previewWrap = document.getElementById("previewWrap");
+      const previewImg = document.getElementById("previewImg");
+      const statusText = document.getElementById("statusText");
+
+      let loadedImage = null;
+      let origWidth = 0;
+      let origHeight = 0;
+      let baseName = "resized-image";
+
+      imageInput.addEventListener("change", () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) return;
+
+        baseName = file.name.replace(/\.[^.]+$/, "") || "resized-image";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            loadedImage = img;
+            origWidth = img.naturalWidth;
+            origHeight = img.naturalHeight;
+            widthInput.value = origWidth;
+            heightInput.value = origHeight;
+            scaleSelect.value = "1";
+            previewImg.src = e.target.result;
+            previewWrap.style.display = "block";
+            resizeBtn.disabled = false;
+            statusText.textContent = `Loaded ${file.name} (${origWidth} × ${origHeight}px).`;
+          };
+          img.onerror = () => {
+            statusText.textContent = "Could not load that image file. Try another JPG, PNG, or WebP.";
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      widthInput.addEventListener("input", () => {
+        scaleSelect.value = "";
+        const w = parseInt(widthInput.value, 10);
+        if (lockRatio.checked && origWidth > 0 && Number.isFinite(w) && w > 0) {
+          heightInput.value = Math.max(1, Math.round((w / origWidth) * origHeight));
+        }
+      });
+
+      heightInput.addEventListener("input", () => {
+        scaleSelect.value = "";
+        const h = parseInt(heightInput.value, 10);
+        if (lockRatio.checked && origHeight > 0 && Number.isFinite(h) && h > 0) {
+          widthInput.value = Math.max(1, Math.round((h / origHeight) * origWidth));
+        }
+      });
+
+      scaleSelect.addEventListener("change", () => {
+        const factor = parseFloat(scaleSelect.value);
+        if (!origWidth || !Number.isFinite(factor)) return;
+        widthInput.value = Math.max(1, Math.round(origWidth * factor));
+        heightInput.value = Math.max(1, Math.round(origHeight * factor));
+      });
+
+      resizeBtn.addEventListener("click", () => {
+        if (!loadedImage) return;
+        const targetW = parseInt(widthInput.value, 10);
+        const targetH = parseInt(heightInput.value, 10);
+
+        if (!Number.isFinite(targetW) || !Number.isFinite(targetH) || targetW < 1 || targetH < 1) {
+          statusText.textContent = "Enter valid positive width and height values.";
+          return;
+        }
+
+        const mime = formatSelect.value;
+        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+
+        if (mime === "image/jpeg") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, targetW, targetH);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(loadedImage, 0, 0, targetW, targetH);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              statusText.textContent = "Could not export resized image.";
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${baseName}-${targetW}x${targetH}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            statusText.textContent = `Downloaded ${baseName}-${targetW}x${targetH}.${ext}.`;
+          },
+          mime,
+          0.92
+        );
+      });
+    })();
+  </script>
+</body>
+</html>
