@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Percentage & Discount Calculator Online — Tools Collection Inventory</title>
+  <meta name="description" content="Calculate percentages, sale discounts, final prices, and percentage increase or decrease online for free right in your browser with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Percentage & Discount Calculator</h1>
+      <p>Calculate percentages, shopping discounts, tax markups, and percentage changes instantly right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls">
+        <label for="calcMode"><strong>Mode:</strong></label>
+        <select id="calcMode" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="discount" selected>Discount / Markup Price</option>
+          <option value="percentOf">What is X% of Y?</option>
+          <option value="whatPercent">X is what % of Y?</option>
+          <option value="change">Percentage Increase / Decrease</option>
+        </select>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="inputA"><strong id="labelA">Original Price:</strong></label>
+          <input type="number" id="inputA" step="any" value="100" placeholder="Enter first value" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-size:1rem;" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="inputB"><strong id="labelB">Discount (%):</strong></label>
+          <input type="number" id="inputB" step="any" value="20" placeholder="Enter second value" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-size:1rem;" />
+        </div>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px;">
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div id="primaryTitle" style="font-size: 0.85rem; color: var(--muted);">Final Sale Price</div>
+          <div id="primaryResult" style="font-size: 1.35rem; font-weight: 700;">80</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div id="secondaryTitle" style="font-size: 0.85rem; color: var(--muted);">You Save / Difference</div>
+          <div id="secondaryResult" style="font-size: 1.35rem; font-weight: 700;">20</div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 14px;">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <p class="status-text" id="statusText">20% off 100 = 80 (you save 20).</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Calculate Percentages and Discounts Online</h2>
+      <p>Use this calculator to check sale prices, calculate tips or taxes, find what percentage one number is of another, or measure growth between two numbers—all locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Pick a calculation mode from the dropdown (<strong>Discount / Markup Price</strong>, <strong>What is X% of Y?</strong>, <strong>X is what % of Y?</strong>, or <strong>Percentage Increase / Decrease</strong>).</li>
+        <li>Enter your two numbers in the boxes above.</li>
+        <li>View the instant results and tap <strong>Copy Result</strong> to copy the main value.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Can I calculate a tax or markup instead of a discount?</strong> Yes—in <strong>Discount / Markup Price</strong> mode, enter a negative percentage (for example <code>-18</code>) or switch to <strong>What is X% of Y?</strong> to see the added amount.</p>
+      <p><strong>Are my numbers sent to any server?</strong> No. All math runs locally in JavaScript inside your browser tab.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const calcMode = document.getElementById("calcMode");
+      const labelA = document.getElementById("labelA");
+      const labelB = document.getElementById("labelB");
+      const inputA = document.getElementById("inputA");
+      const inputB = document.getElementById("inputB");
+      const primaryTitle = document.getElementById("primaryTitle");
+      const primaryResult = document.getElementById("primaryResult");
+      const secondaryTitle = document.getElementById("secondaryTitle");
+      const secondaryResult = document.getElementById("secondaryResult");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      const MODES = {
+        discount: {
+          labelA: "Original Price:",
+          labelB: "Discount (%):",
+          primaryTitle: "Final Sale Price",
+          secondaryTitle: "You Save"
+        },
+        percentOf: {
+          labelA: "Percentage (X%):",
+          labelB: "Total Value (Y):",
+          primaryTitle: "Result (X% of Y)",
+          secondaryTitle: "Remaining (Y - Result)"
+        },
+        whatPercent: {
+          labelA: "Part Value (X):",
+          labelB: "Whole Value (Y):",
+          primaryTitle: "Percentage (%)",
+          secondaryTitle: "Difference (Y - X)"
+        },
+        change: {
+          labelA: "Starting Value:",
+          labelB: "New Value:",
+          primaryTitle: "Percentage Change",
+          secondaryTitle: "Absolute Change"
+        }
+      };
+
+      function fmt(num) {
+        if (!Number.isFinite(num)) return "—";
+        if (Math.abs(num) === 0) return "0";
+        return String(Number(num.toPrecision(10)));
+      }
+
+      function updateLabels() {
+        const cfg = MODES[calcMode.value];
+        labelA.textContent = cfg.labelA;
+        labelB.textContent = cfg.labelB;
+        primaryTitle.textContent = cfg.primaryTitle;
+        secondaryTitle.textContent = cfg.secondaryTitle;
+        calculate();
+      }
+
+      function calculate() {
+        const rawA = inputA.value.trim();
+        const rawB = inputB.value.trim();
+
+        if (rawA === "" || rawB === "") {
+          primaryResult.textContent = "—";
+          secondaryResult.textContent = "—";
+          statusText.textContent = "Enter both numbers above to calculate.";
+          return;
+        }
+
+        const a = parseFloat(rawA);
+        const b = parseFloat(rawB);
+
+        if (!Number.isFinite(a) || !Number.isFinite(b)) {
+          primaryResult.textContent = "—";
+          secondaryResult.textContent = "—";
+          statusText.textContent = "Please enter valid numbers.";
+          return;
+        }
+
+        const mode = calcMode.value;
+
+        if (mode === "discount") {
+          const saved = a * (b / 100);
+          const finalPrice = a - saved;
+          primaryResult.textContent = fmt(finalPrice);
+          secondaryResult.textContent = fmt(saved);
+          statusText.textContent = `${fmt(b)}% off ${fmt(a)} = ${fmt(finalPrice)} (you save ${fmt(saved)}).`;
+        } else if (mode === "percentOf") {
+          const part = (a / 100) * b;
+          const rem = b - part;
+          primaryResult.textContent = fmt(part);
+          secondaryResult.textContent = fmt(rem);
+          statusText.textContent = `${fmt(a)}% of ${fmt(b)} = ${fmt(part)}.`;
+        } else if (mode === "whatPercent") {
+          if (b === 0) {
+            primaryResult.textContent = "—";
+            secondaryResult.textContent = fmt(-a);
+            statusText.textContent = "Whole value (Y) cannot be 0 when calculating a percentage.";
+            return;
+          }
+          const pct = (a / b) * 100;
+          const diff = b - a;
+          primaryResult.textContent = `${fmt(pct)}%`;
+          secondaryResult.textContent = fmt(diff);
+          statusText.textContent = `${fmt(a)} is ${fmt(pct)}% of ${fmt(b)}.`;
+        } else if (mode === "change") {
+          if (a === 0) {
+            primaryResult.textContent = "—";
+            secondaryResult.textContent = fmt(b);
+            statusText.textContent = "Starting value cannot be 0 for percentage change.";
+            return;
+          }
+          const diff = b - a;
+          const pct = (diff / Math.abs(a)) * 100;
+          const sign = pct > 0 ? "+" : "";
+          const diffSign = diff > 0 ? "+" : "";
+          primaryResult.textContent = `${sign}${fmt(pct)}%`;
+          secondaryResult.textContent = `${diffSign}${fmt(diff)}`;
+          statusText.textContent = `From ${fmt(a)} to ${fmt(b)} is a ${sign}${fmt(pct)}% change (${diffSign}${fmt(diff)}).`;
+        }
+      }
+
+      calcMode.addEventListener("change", updateLabels);
+      inputA.addEventListener("input", calculate);
+      inputB.addEventListener("input", calculate);
+
+      copyBtn.addEventListener("click", async () => {
+        const val = primaryResult.textContent;
+        if (!val || val === "—") {
+          statusText.textContent = "No result to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(val);
+          statusText.textContent = `Copied ${val} to clipboard.`;
+        } catch (err) {
+          statusText.textContent = `Result: ${val}`;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        inputA.value = "";
+        inputB.value = "";
+        primaryResult.textContent = "—";
+        secondaryResult.textContent = "—";
+        statusText.textContent = "Cleared. Enter two numbers above to calculate.";
+      });
+
+      updateLabels();
+    })();
+  </script>
+</body>
+</html>
