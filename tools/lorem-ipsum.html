@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Placeholder Text Generator (Paragraphs, Sentences & Words) — Tools Collection Inventory</title>
+  <meta name="description" content="Generate custom placeholder paragraphs, sentences, or words online for free right in your browser for mockups and layouts with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Placeholder Text Generator</h1>
+      <p>Generate realistic filler paragraphs, sentences, or word lists for wireframes, UI layouts, and design mockups right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls">
+        <label for="unitSelect">Generate:</label>
+        <select id="unitSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="paragraphs" selected>Paragraphs</option>
+          <option value="sentences">Sentences</option>
+          <option value="words">Words</option>
+        </select>
+
+        <label for="countInput">Count:</label>
+        <input type="number" id="countInput" min="1" max="50" value="3" style="width:84px; padding:8px 10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+
+        <button type="button" class="btn" id="generateBtn">Generate Text</button>
+        <button type="button" class="btn" id="copyBtn">Copy Text</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="outputText"><strong>Generated Placeholder Text:</strong></label>
+        <textarea id="outputText" rows="9" readonly placeholder="Generated placeholder text will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; line-height:1.6;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Choose paragraphs, sentences, or words and tap Generate Text.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Generate Placeholder Text in Your Browser</h2>
+      <p>Designers and front-end developers use dummy copy to test typography, spacing, and responsive cards before final content is ready. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Pick <strong>Paragraphs</strong>, <strong>Sentences</strong>, or <strong>Words</strong> from the dropdown.</li>
+        <li>Enter how many items you need (1 to 50) and tap <strong>Generate Text</strong>.</li>
+        <li>Tap <strong>Copy Text</strong> to paste the filler copy straight into your design or HTML template.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this connect to any external API?</strong> No. All text generation happens locally in JavaScript with zero server requests.</p>
+      <p><strong>Can I generate single-line dummy text for buttons or headings?</strong> Yes—switch the unit to <strong>Words</strong> and pick 3 to 8 words.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const unitSelect = document.getElementById("unitSelect");
+      const countInput = document.getElementById("countInput");
+      const generateBtn = document.getElementById("generateBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const outputText = document.getElementById("outputText");
+      const statusText = document.getElementById("statusText");
+
+      const WORDS = [
+        "modern", "layout", "design", "interface", "content", "visual", "grid", "structure",
+        "responsive", "spacing", "balance", "clarity", "system", "module", "element", "header",
+        "section", "preview", "sample", "draft", "flexible", "clean", "contrast", "alignment",
+        "typography", "margin", "padding", "column", "surface", "navigation", "feature", "workflow",
+        "browser", "client", "instant", "utility", "轻", "compact", "readable", "adaptive",
+        "smooth", "focused", "simple", "direct", "lightweight", "modular", "reliable", "crafted",
+        "dynamic", "consistent", "structured", "polished"
+      ].filter((w) => /^[a-z]+$/.test(w));
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickWord() {
+        return WORDS[Math.floor(Math.random() * WORDS.length)];
+      }
+
+      function buildSentence() {
+        const len = randInt(8, 15);
+        const list = [];
+        for (let i = 0; i < len; i++) {
+          list.push(pickWord());
+        }
+        list[0] = list[0].charAt(0).toUpperCase() + list[0].slice(1);
+        return list.join(" ") + ".";
+      }
+
+      function buildParagraph() {
+        const sentenceCount = randInt(3, 5);
+        const sentences = [];
+        for (let i = 0; i < sentenceCount; i++) {
+          sentences.push(buildSentence());
+        }
+        return sentences.join(" ");
+      }
+
+      function generate() {
+        const unit = unitSelect.value;
+        const rawCount = parseInt(countInput.value, 10);
+        const count = Number.isFinite(rawCount) ? Math.min(50, Math.max(1, rawCount)) : 3;
+        countInput.value = count;
+
+        let result = "";
+        if (unit === "words") {
+          const words = [];
+          for (let i = 0; i < count; i++) words.push(pickWord());
+          result = words.join(" ");
+        } else if (unit === "sentences") {
+          const sentences = [];
+          for (let i = 0; i < count; i++) sentences.push(buildSentence());
+          result = sentences.join(" ");
+        } else {
+          const paragraphs = [];
+          for (let i = 0; i < count; i++) paragraphs.push(buildParagraph());
+          result = paragraphs.join("\n\n");
+        }
+
+        outputText.value = result;
+        statusText.textContent = `Generated ${count} ${unit}.`;
+      }
+
+      generateBtn.addEventListener("click", generate);
+
+      copyBtn.addEventListener("click", async () => {
+        if (!outputText.value) {
+          statusText.textContent = "Generate some text first.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(outputText.value);
+          statusText.textContent = "Placeholder text copied to clipboard.";
+        } catch (err) {
+          outputText.select();
+          document.execCommand("copy");
+          statusText.textContent = "Placeholder text copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        outputText.value = "";
+        statusText.textContent = "Cleared. Tap Generate Text to create new copy.";
+      });
+
+      generate();
+    })();
+  </script>
+</body>
+</html>
