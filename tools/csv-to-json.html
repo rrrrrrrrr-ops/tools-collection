@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free CSV to JSON Converter Online — Tools Collection Inventory</title>
+  <meta name="description" content="Convert CSV rows and columns into formatted JSON online for free right in your browser with quoted field support and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online CSV to JSON Converter</h1>
+      <p>Convert spreadsheet CSV data into structured JSON objects right in your browser with support for quoted fields and zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="csvFileInput"><strong>Optional: Load a .CSV or .TXT File:</strong></label>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,text/csv" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="csvInput"><strong>CSV Input:</strong></label>
+        <textarea id="csvInput" rows="7" placeholder="name,role,active&#10;&quot;Aarav Patel&quot;,Engineer,true&#10;&quot;Maya Shah&quot;,Designer,false" style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label for="delimiterSelect"><strong>Delimiter:</strong></label>
+        <select id="delimiterSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="," selected>Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="\t">Tab (TSV)</option>
+        </select>
+
+        <label><input type="checkbox" id="parsePrimitives" checked /> Parse numbers & booleans</label>
+        <button type="button" class="btn" id="convertBtn">Convert to JSON</button>
+        <button type="button" class="btn" id="copyBtn">Copy JSON</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="jsonOutput"><strong>JSON Output:</strong></label>
+        <textarea id="jsonOutput" rows="9" readonly placeholder="Formatted JSON array will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Paste CSV data or select a CSV file above, then tap Convert to JSON.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert CSV to JSON in Your Browser</h2>
+      <p>Turning exported spreadsheet rows into JSON makes it easy to feed table data into web apps, scripts, or configuration files. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste CSV text into <strong>CSV Input</strong> or load a <code>.csv</code> file from your device.</li>
+        <li>Pick your delimiter (comma, semicolon, or tab) and decide whether numeric and boolean strings should be typed as numbers/booleans.</li>
+        <li>Tap <strong>Convert to JSON</strong> and then <strong>Copy JSON</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my spreadsheets uploaded to any server?</strong> No. CSV parsing and JSON formatting run 100% locally in your browser.</p>
+      <p><strong>Does it handle commas inside quoted cells?</strong> Yes. Values wrapped in double quotes (<code>"..."</code>) with commas or escaped quotes (<code>""</code>) inside are parsed properly.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const csvFileInput = document.getElementById("csvFileInput");
+      const csvInput = document.getElementById("csvInput");
+      const delimiterSelect = document.getElementById("delimiterSelect");
+      const parsePrimitives = document.getElementById("parsePrimitives");
+      const convertBtn = document.getElementById("convertBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const jsonOutput = document.getElementById("jsonOutput");
+      const statusText = document.getElementById("statusText");
+
+      function getDelimiter() {
+        return delimiterSelect.value === "\\t" ? "\t" : delimiterSelect.value;
+      }
+
+      function parseCsvRows(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+        for (let i = 0; i < normalized.length; i++) {
+          const ch = normalized[i];
+
+          if (inQuotes) {
+            if (ch === '"') {
+              if (normalized[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              row.push(field);
+              field = "";
+            } else if (ch === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        if (inQuotes) {
+          return { error: "Unclosed quotation mark detected in CSV input." };
+        }
+
+        const nonEmptyRows = rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+        return { rows: nonEmptyRows };
+      }
+
+      function coerceValue(val, shouldCoerce) {
+        if (!shouldCoerce) return val;
+        const trimmed = val.trim();
+        if (trimmed === "") return "";
+        if (/^(true|false)$/i.test(trimmed)) return trimmed.toLowerCase() === "true";
+        if (/^null$/i.test(trimmed)) return null;
+        if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(trimmed)) {
+          const num = Number(trimmed);
+          if (Number.isFinite(num)) return num;
+        }
+        return val;
+      }
+
+      function convert() {
+        const raw = csvInput.value.trim();
+        if (!raw) {
+          jsonOutput.value = "";
+          statusText.textContent = "Paste CSV data or select a CSV file first.";
+          return;
+        }
+
+        const parsed = parseCsvRows(raw, getDelimiter());
+        if (parsed.error) {
+          jsonOutput.value = "";
+          statusText.textContent = parsed.error;
+          return;
+        }
+
+        if (parsed.rows.length < 2) {
+          jsonOutput.value = "";
+          statusText.textContent = "Provide a header row and at least one data row.";
+          return;
+        }
+
+        const headers = parsed.rows[0].map((h, idx) => h.trim() || `column_${idx + 1}`);
+        const shouldCoerce = parsePrimitives.checked;
+        const records = [];
+
+        for (let r = 1; r < parsed.rows.length; r++) {
+          const cells = parsed.rows[r];
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            const cellVal = c < cells.length ? cells[c] : "";
+            obj[headers[c]] = coerceValue(cellVal, shouldCoerce);
+          }
+          records.push(obj);
+        }
+
+        jsonOutput.value = JSON.stringify(records, null, 2);
+        statusText.textContent = `Converted ${records.length} ${records.length === 1 ? "row" : "rows"} into JSON.`;
+      }
+
+      csvFileInput.addEventListener("change", async () => {
+        const file = csvFileInput.files && csvFileInput.files[0];
+        if (!file) return;
+        try {
+          csvInput.value = await file.text();
+          statusText.textContent = `Loaded "${file.name}". Tap Convert to JSON or inspect first.`;
+        } catch (err) {
+          statusText.textContent = `Could not read file: ${err.message}`;
+        }
+      });
+
+      convertBtn.addEventListener("click", convert);
+
+      copyBtn.addEventListener("click", async () => {
+        if (!jsonOutput.value) {
+          statusText.textContent = "Convert CSV to JSON first.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(jsonOutput.value);
+          statusText.textContent = "JSON copied to clipboard.";
+        } catch (err) {
+          jsonOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "JSON copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        csvFileInput.value = "";
+        csvInput.value = "";
+        jsonOutput.value = "";
+        statusText.textContent = "Cleared. Paste CSV data or pick a file above.";
+      });
+    })();
+  </script>
+</body>
+</html>
