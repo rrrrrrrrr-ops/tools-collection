@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Word Counter & Character Counter Online — Tools Collection Inventory</title>
+  <meta name="description" content="Count words, characters, sentences, paragraphs, and reading time online for free right in your browser with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Word & Character Counter</h1>
+      <p>Paste or type any text below to check word count, character count, sentences, paragraphs, and reading time instantly in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="textInput"><strong>Your Text:</strong></label>
+        <textarea id="textInput" rows="8" placeholder="Start typing or paste your article, caption, essay, or script here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px;">
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Words</div>
+          <div id="wordCount" style="font-size: 1.4rem; font-weight: 700;">0</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Characters</div>
+          <div id="charCount" style="font-size: 1.4rem; font-weight: 700;">0</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">No Spaces</div>
+          <div id="charNoSpaceCount" style="font-size: 1.4rem; font-weight: 700;">0</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Sentences</div>
+          <div id="sentenceCount" style="font-size: 1.4rem; font-weight: 700;">0</div>
+        </div>
+        <div style="padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);">
+          <div style="font-size: 0.85rem; color: var(--muted);">Reading Time</div>
+          <div id="readTime" style="font-size: 1.4rem; font-weight: 700;">0 min</div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="upperBtn">UPPERCASE</button>
+        <button type="button" class="btn" id="lowerBtn">lowercase</button>
+        <button type="button" class="btn" id="copyBtn">Copy Text</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <p class="status-text" id="statusText">0 paragraphs · Ready to count as you type.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Count Words & Characters Online</h2>
+      <p>Whether you are writing social captions, meta descriptions, essays, or scripts, checking length and reading time helps keep your copy crisp. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Type or paste your text into the box above.</li>
+        <li>View live counts for words, characters, characters without spaces, sentences, and reading time (based on ~200 words per minute).</li>
+        <li>Use <strong>UPPERCASE</strong>, <strong>lowercase</strong>, <strong>Copy Text</strong>, or <strong>Clear</strong> as needed.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my text saved or uploaded?</strong> No. All calculations happen right inside your browser tab.</p>
+      <p><strong>How is reading time calculated?</strong> It divides your total word count by 200 words per minute and rounds up to at least 1 minute once you have words.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const textInput = document.getElementById("textInput");
+      const wordCountEl = document.getElementById("wordCount");
+      const charCountEl = document.getElementById("charCount");
+      const charNoSpaceEl = document.getElementById("charNoSpaceCount");
+      const sentenceCountEl = document.getElementById("sentenceCount");
+      const readTimeEl = document.getElementById("readTime");
+      const statusText = document.getElementById("statusText");
+
+      const upperBtn = document.getElementById("upperBtn");
+      const lowerBtn = document.getElementById("lowerBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+
+      function updateStats() {
+        const text = textInput.value;
+        const trimmed = text.trim();
+
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        const chars = text.length;
+        const charsNoSpace = text.replace(/\s/g, "").length;
+        const sentences = trimmed
+          ? (trimmed.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || []).length
+          : 0;
+        const paragraphs = trimmed
+          ? trimmed.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length
+          : 0;
+        const minutes = words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
+
+        wordCountEl.textContent = words;
+        charCountEl.textContent = chars;
+        charNoSpaceEl.textContent = charsNoSpace;
+        sentenceCountEl.textContent = sentences;
+        readTimeEl.textContent = `${minutes} min`;
+        statusText.textContent = `${paragraphs} ${paragraphs === 1 ? "paragraph" : "paragraphs"} · Live local count.`;
+      }
+
+      textInput.addEventListener("input", updateStats);
+
+      upperBtn.addEventListener("click", () => {
+        textInput.value = textInput.value.toUpperCase();
+        updateStats();
+      });
+
+      lowerBtn.addEventListener("click", () => {
+        textInput.value = textInput.value.toLowerCase();
+        updateStats();
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!textInput.value) {
+          statusText.textContent = "Nothing to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(textInput.value);
+          statusText.textContent = "Copied text to clipboard.";
+        } catch (e) {
+          textInput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Copied text to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        textInput.value = "";
+        updateStats();
+        textInput.focus();
+      });
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
