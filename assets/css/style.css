@@ -37,7 +37,7 @@ a {
   border-bottom: 1px solid var(--border);
 }
 
-.nav-wrap {
+.nav-inner, .nav-wrap {
   max-width: 1120px;
   margin: 0 auto;
   padding: 14px 16px;
