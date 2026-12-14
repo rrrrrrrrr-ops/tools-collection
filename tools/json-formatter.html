@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free JSON Formatter, Validator & Minifier Online — Tools Collection Inventory</title>
+  <meta name="description" content="Format, validate, prettify, and minify JSON online for free right in your browser with instant error details and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online JSON Formatter & Validator</h1>
+      <p>Paste raw JSON to prettify with clean indentation, minify into a single line, or catch syntax errors locally in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="jsonInput"><strong>Input JSON:</strong></label>
+        <textarea id="jsonInput" rows="8" placeholder='{"name":"Tools Collection Inventory","free":true,"tools":["qr","word-counter","password"]}' style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label for="indentSelect">Indent:</label>
+        <select id="indentSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="2" selected>2 Spaces</option>
+          <option value="4">4 Spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+
+        <button type="button" class="btn" id="formatBtn">Format / Prettify</button>
+        <button type="button" class="btn" id="minifyBtn">Minify</button>
+        <button type="button" class="btn" id="copyBtn">Copy Output</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="jsonOutput"><strong>Formatted / Minified Output:</strong></label>
+        <textarea id="jsonOutput" rows="8" readonly placeholder="Output will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Paste JSON above and tap Format / Prettify or Minify.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Format and Validate JSON in Your Browser</h2>
+      <p>Unformatted JSON from APIs or logs can be hard to read. Prettifying adds clean spacing and line breaks, while minifying strips extra whitespace to shrink payload size—all locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste your JSON data into the <strong>Input JSON</strong> box.</li>
+        <li>Choose your indentation style and tap <strong>Format / Prettify</strong> to validate and expand it, or <strong>Minify</strong> to compact it.</li>
+        <li>Tap <strong>Copy Output</strong> to grab the result for your code or config.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this send my JSON data to a server?</strong> No. Parsing and formatting run locally via JavaScript's <code>JSON.parse()</code> and <code>JSON.stringify()</code>.</p>
+      <p><strong>What happens if my JSON has a typo?</strong> The status message will show the parse error message so you can spot missing commas, quotes, or brackets.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const jsonInput = document.getElementById("jsonInput");
+      const jsonOutput = document.getElementById("jsonOutput");
+      const indentSelect = document.getElementById("indentSelect");
+      const formatBtn = document.getElementById("formatBtn");
+      const minifyBtn = document.getElementById("minifyBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function getIndentValue() {
+        if (indentSelect.value === "tab") return "\t";
+        return parseInt(indentSelect.value, 10) || 2;
+      }
+
+      function parseInput() {
+        const raw = jsonInput.value.trim();
+        if (!raw) {
+          statusText.textContent = "Please paste some JSON first.";
+          return null;
+        }
+        try {
+          return JSON.parse(raw);
+        } catch (err) {
+          jsonOutput.value = "";
+          statusText.textContent = `Invalid JSON: ${err.message}`;
+          return null;
+        }
+      }
+
+      formatBtn.addEventListener("click", () => {
+        const parsed = parseInput();
+        if (parsed === null && !jsonInput.value.trim()) return;
+        if (parsed === null) return;
+
+        jsonOutput.value = JSON.stringify(parsed, null, getIndentValue());
+        statusText.textContent = "Valid JSON formatted cleanly.";
+      });
+
+      minifyBtn.addEventListener("click", () => {
+        const parsed = parseInput();
+        if (parsed === null) return;
+
+        jsonOutput.value = JSON.stringify(parsed);
+        statusText.textContent = `Valid JSON minified (${jsonOutput.value.length} characters).`;
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!jsonOutput.value) {
+          statusText.textContent = "No output to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(jsonOutput.value);
+          statusText.textContent = "Output copied to clipboard.";
+        } catch (err) {
+          jsonOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Output copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        jsonInput.value = "";
+        jsonOutput.value = "";
+        statusText.textContent = "Cleared. Paste JSON above to start.";
+      });
+    })();
+  </script>
+</body>
+</html>
