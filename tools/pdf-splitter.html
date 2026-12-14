@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Splitter & Page Extractor Online — Tools Collection Inventory</title>
+  <meta name="description" content="Extract specific pages or page ranges from a PDF file online for free right in your browser with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online PDF Splitter & Page Extractor</h1>
+      <p>Select pages or ranges from any PDF document and download a new PDF right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="pdfInput"><strong>Select a PDF File:</strong></label>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="pageRanges"><strong>Pages to Extract (e.g. <code>1, 3-5, 8</code>):</strong></label>
+        <input type="text" id="pageRanges" placeholder="e.g. 1-2 or 1, 3, 5-7" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem;" />
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="extractBtn" disabled>Extract Pages & Download PDF</button>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a PDF file above to see how many pages it has.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Extract Pages From a PDF in Your Browser</h2>
+      <p>Pulling out just the pages you need—such as invoices, receipts, or single chapters—keeps files compact and easy to share. Everything runs locally in your browser using <code>pdf-lib</code>.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select a PDF file from your device.</li>
+        <li>Enter page numbers and ranges separated by commas (for example, <code>1-3, 6</code>).</li>
+        <li>Tap <strong>Extract Pages & Download PDF</strong> to save your new PDF.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my PDF uploaded to a server?</strong> No. Page extraction happens locally in your browser tab.</p>
+      <p><strong>Can I reorder or repeat pages?</strong> Yes—pages are added in the exact order you list them in the page range field.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const pdfInput = document.getElementById("pdfInput");
+      const pageRangesInput = document.getElementById("pageRanges");
+      const extractBtn = document.getElementById("extractBtn");
+      const statusText = document.getElementById("statusText");
+
+      let loadedBytes = null;
+      let totalPages = 0;
+      let baseName = "extracted-pages";
+
+      pdfInput.addEventListener("change", async () => {
+        const file = pdfInput.files && pdfInput.files[0];
+        if (!file) return;
+
+        if (!window.PDFLib || !window.PDFLib.PDFDocument) {
+          statusText.textContent = "PDF library failed to load. Check your connection and refresh.";
+          return;
+        }
+
+        try {
+          baseName = file.name.replace(/\.pdf$/i, "") || "document";
+          loadedBytes = new Uint8Array(await file.arrayBuffer());
+          const srcDoc = await window.PDFLib.PDFDocument.load(loadedBytes);
+          totalPages = srcDoc.getPageCount();
+          extractBtn.disabled = totalPages === 0;
+          if (!pageRangesInput.value.trim() && totalPages > 0) {
+            pageRangesInput.value = totalPages === 1 ? "1" : `1-${Math.min(2, totalPages)}`;
+          }
+          statusText.textContent = `Loaded "${file.name}" (${totalPages} ${totalPages === 1 ? "page" : "pages"}).`;
+        } catch (err) {
+          loadedBytes = null;
+          totalPages = 0;
+          extractBtn.disabled = true;
+          statusText.textContent = "Could not read that PDF. It may be corrupted or password-protected.";
+        }
+      });
+
+      function parsePageIndices(raw, maxPage) {
+        const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
+        if (!parts.length) return { error: "Enter at least one page number or range (e.g. 1-3)." };
+
+        const indices = [];
+        for (const part of parts) {
+          const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
+          if (rangeMatch) {
+            const start = parseInt(rangeMatch[1], 10);
+            const end = parseInt(rangeMatch[2], 10);
+            if (start < 1 || end < 1 || start > maxPage || end > maxPage) {
+              return { error: `Page range "${part}" is outside 1 to ${maxPage}.` };
+            }
+            const step = start <= end ? 1 : -1;
+            for (let p = start; step > 0 ? p <= end : p >= end; p += step) {
+              indices.push(p - 1);
+            }
+          } else if (/^\d+$/.test(part)) {
+            const pageNum = parseInt(part, 10);
+            if (pageNum < 1 || pageNum > maxPage) {
+              return { error: `Page ${pageNum} is outside 1 to ${maxPage}.` };
+            }
+            indices.push(pageNum - 1);
+          } else {
+            return { error: `Invalid page entry "${part}". Use numbers or ranges like 1-3.` };
+          }
+        }
+
+        return { indices };
+      }
+
+      extractBtn.addEventListener("click", async () => {
+        if (!loadedBytes || totalPages < 1) return;
+
+        const parsed = parsePageIndices(pageRangesInput.value, totalPages);
+        if (parsed.error) {
+          statusText.textContent = parsed.error;
+          return;
+        }
+
+        try {
+          extractBtn.disabled = true;
+          statusText.textContent = "Extracting selected pages...";
+
+          const srcDoc = await window.PDFLib.PDFDocument.load(loadedBytes);
+          const outDoc = await window.PDFLib.PDFDocument.create();
+          const copiedPages = await outDoc.copyPages(srcDoc, parsed.indices);
+          copiedPages.forEach((page) => outDoc.addPage(page));
+
+          const outBytes = await outDoc.save();
+          const blob = new Blob([outBytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${baseName}-extracted.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          statusText.textContent = `Downloaded ${baseName}-extracted.pdf (${parsed.indices.length} ${parsed.indices.length === 1 ? "page" : "pages"}).`;
+        } catch (err) {
+          statusText.textContent = `Error extracting pages: ${err.message}`;
+        } finally {
+          extractBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
