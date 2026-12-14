@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Audio Extractor Online (Extract Sound From Video) — AllInOneTools</title>
+  <meta name="description" content="Extract audio from video files online for free right in your browser. Save soundtracks locally with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Audio Extractor</h1>
+      <p>Extract the audio track from any video file directly in your browser. Zero uploads, zero server cost.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to choose a video file</strong> (MP4, WebM, MOV)</p>
+        <input type="file" id="videoInput" accept="video/*" style="display:none;" />
+      </div>
+
+      <video id="videoPreview" playsinline controls style="width:100%; max-height:240px; border-radius:8px; background:#000; display:none; margin-bottom:14px;"></video>
+
+      <div class="controls">
+        <button type="button" class="btn" id="extractBtn" disabled>Extract Audio</button>
+        <button type="button" class="btn" id="stopBtn" style="background:#ef4444; color:#fff; display:none;">Stop</button>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a video file to extract its audio track.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Extract Audio From a Video in Your Browser</h2>
+      <p>Need a voice clip, lecture audio, or background sound from a video without installing heavy software? This browser-based extractor captures the audio stream locally on your device.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and select a video file from your phone or computer.</li>
+        <li>Tap <strong>Extract Audio</strong> and let the video play through to capture the audio track.</li>
+        <li>Once finished, tap <strong>Download Extracted Audio</strong> to save your audio file.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>What audio format is downloaded?</strong> Your browser selects a supported audio container automatically (such as `.webm` or `.ogg`), depending on what your device supports.</p>
+      <p><strong>Is my video uploaded anywhere?</strong> No. All processing happens locally inside your browser tab.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const videoInput = document.getElementById("videoInput");
+      const videoPreview = document.getElementById("videoPreview");
+      const extractBtn = document.getElementById("extractBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const statusText = document.getElementById("statusText");
+      const downloadArea = document.getElementById("downloadArea");
+
+      let mediaRecorder = null;
+      let audioCtx = null;
+      let chunks = [];
+
+      dropzone.addEventListener("click", () => videoInput.click());
+
+      videoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        videoPreview.src = URL.createObjectURL(file);
+        videoPreview.muted = false;
+        videoPreview.style.display = "block";
+        downloadArea.innerHTML = "";
+        extractBtn.disabled = false;
+        statusText.textContent = `Loaded "${file.name}". Tap Extract Audio to capture the sound track.`;
+      });
+
+      function pickAudioMimeType() {
+        const candidates = [
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/ogg;codecs=opus",
+          "audio/mp4"
+        ];
+        if (typeof MediaRecorder === "undefined") return "";
+        for (const type of candidates) {
+          if (MediaRecorder.isTypeSupported(type)) return type;
+        }
+        return "";
+      }
+
+      function cleanupAndFinish(mimeType) {
+        if (audioCtx && audioCtx.state !== "closed") {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+        }
+        extractBtn.disabled = false;
+        stopBtn.style.display = "none";
+
+        const blob = new Blob(chunks, { type: mimeType || "audio/webm" });
+        if (!blob.size) {
+          statusText.textContent = "No audio data was captured. Make sure the video contains an audio track.";
+          return;
+        }
+
+        const ext = (mimeType || "").includes("ogg")
+          ? "ogg"
+          : (mimeType || "").includes("mp4")
+          ? "m4a"
+          : "webm";
+        const url = URL.createObjectURL(blob);
+        const baseName = (videoInput.files[0]?.name || "extracted-audio").replace(/\.[^/.]+$/, "");
+
+        statusText.textContent = `Done! Extracted audio (${(blob.size / (1024 * 1024)).toFixed(2)} MB).`;
+        downloadArea.innerHTML = `
+          <audio controls src="${url}" style="display:block; width:100%; max-width:420px; margin-bottom:12px;"></audio>
+          <a class="btn" href="${url}" download="${baseName}-audio.${ext}">Download Extracted Audio (.${ext})</a>
+        `;
+      }
+
+      extractBtn.addEventListener("click", async () => {
+        if (!videoPreview.src || typeof MediaRecorder === "undefined") {
+          statusText.textContent = "Audio extraction is not supported in this browser.";
+          return;
+        }
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          statusText.textContent = "Web Audio API is not available in this browser.";
+          return;
+        }
+
+        chunks = [];
+        downloadArea.innerHTML = "";
+        extractBtn.disabled = true;
+        stopBtn.style.display = "inline-block";
+        statusText.textContent = "Extracting audio track... letting the video play through.";
+
+        try {
+          audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+          }
+
+          const sourceNode = audioCtx.createMediaElementSource(videoPreview);
+          const destNode = audioCtx.createMediaStreamDestination();
+          sourceNode.connect(destNode);
+          sourceNode.connect(audioCtx.destination);
+
+          const mimeType = pickAudioMimeType();
+          mediaRecorder = mimeType
+            ? new MediaRecorder(destNode.stream, { mimeType })
+            : new MediaRecorder(destNode.stream);
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+
+          mediaRecorder.onstop = () => cleanupAndFinish(mediaRecorder.mimeType || mimeType);
+
+          videoPreview.currentTime = 0;
+          videoPreview.onended = () => {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+              mediaRecorder.stop();
+            }
+          };
+
+          mediaRecorder.start();
+          await videoPreview.play();
+        } catch (err) {
+          statusText.textContent = "Could not extract audio automatically. Try tapping play on the video or using another file.";
+          extractBtn.disabled = false;
+          stopBtn.style.display = "none";
+        }
+      });
+
+      stopBtn.addEventListener("click", () => {
+        videoPreview.pause();
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
