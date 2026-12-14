@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free QR Code Generator Online (Download PNG) — Tools Collection Inventory</title>
+  <meta name="description" content="Generate QR codes for URLs, text, or contact details online for free right in your browser. Download crisp PNG images with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online QR Code Generator</h1>
+      <p>Turn any website link, message, or plain text into a scannable QR code right in your browser and download it as a PNG.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="qrText"><strong>Enter URL or Text:</strong></label>
+        <textarea id="qrText" rows="3" placeholder="https://example.com or any text to encode..." style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:inherit;"></textarea>
+      </div>
+
+      <div class="controls">
+        <label for="qrSize">Size:</label>
+        <select id="qrSize" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="180">Small (180px)</option>
+          <option value="256" selected>Medium (256px)</option>
+          <option value="360">Large (360px)</option>
+        </select>
+
+        <button type="button" class="btn" id="generateBtn">Generate QR Code</button>
+        <button type="button" class="btn" id="downloadBtn" disabled>Download PNG</button>
+      </div>
+
+      <div id="qrPreviewWrap" style="margin-top: 16px; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 16px; background: #ffffff; border-radius: 10px; max-width: 400px;">
+        <div id="qrContainer"></div>
+      </div>
+
+      <p class="status-text" id="statusText">Type or paste a link or text above, then tap Generate QR Code.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Create a Free QR Code in Your Browser</h2>
+      <p>QR codes make it easy for people on smartphones to open a website, copy a note, or share info without typing long URLs. Everything runs locally in your browser with no server uploads.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste a URL or type your text into the box above.</li>
+        <li>Pick your preferred QR size and tap <strong>Generate QR Code</strong>.</li>
+        <li>Tap <strong>Download PNG</strong> to save the QR code image to your device.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Do generated QR codes expire?</strong> No. Static QR codes encode your text or link directly into the pattern itself.</p>
+      <p><strong>Is my text sent to a server?</strong> No. The QR code is rendered locally in your browser.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const qrText = document.getElementById("qrText");
+      const qrSize = document.getElementById("qrSize");
+      const generateBtn = document.getElementById("generateBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const qrContainer = document.getElementById("qrContainer");
+      const statusText = document.getElementById("statusText");
+
+      let qrInstance = null;
+
+      function getQrDataUrl() {
+        const img = qrContainer.querySelector("img");
+        if (img && img.src && img.src.startsWith("data:image/")) {
+          return img.src;
+        }
+        const canvas = qrContainer.querySelector("canvas");
+        if (canvas) {
+          return canvas.toDataURL("image/png");
+        }
+        return "";
+      }
+
+      generateBtn.addEventListener("click", () => {
+        const value = qrText.value.trim();
+        if (!value) {
+          statusText.textContent = "Please enter a URL or some text first.";
+          return;
+        }
+
+        const size = parseInt(qrSize.value, 10) || 256;
+        qrContainer.innerHTML = "";
+        downloadBtn.disabled = true;
+
+        try {
+          qrInstance = new QRCode(qrContainer, {
+            text: value,
+            width: size,
+            height: size,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+
+          setTimeout(() => {
+            const dataUrl = getQrDataUrl();
+            if (dataUrl) {
+              downloadBtn.disabled = false;
+              statusText.textContent = `QR code ready (${size}x${size}px). Test scanning it or tap Download PNG.`;
+            } else {
+              statusText.textContent = "QR code rendered—try tapping Download PNG.";
+              downloadBtn.disabled = false;
+            }
+          }, 50);
+        } catch (err) {
+          statusText.textContent = "Could not generate QR code for this input. Try shorter text.";
+        }
+      });
+
+      downloadBtn.addEventListener("click", () => {
+        const dataUrl = getQrDataUrl();
+        if (!dataUrl) {
+          statusText.textContent = "Generate a QR code first before downloading.";
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "qr-code.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    })();
+  </script>
+</body>
+</html>
