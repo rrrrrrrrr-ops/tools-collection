@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Unit Converter (Length, Weight & Temperature) — Tools Collection Inventory</title>
+  <meta name="description" content="Convert length, weight, and temperature units online for free right in your browser with instant results and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Unit Converter</h1>
+      <p>Convert length, weight, and temperature measurements instantly right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls">
+        <label for="categorySelect"><strong>Category:</strong></label>
+        <select id="categorySelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="length" selected>Length</option>
+          <option value="weight">Weight / Mass</option>
+          <option value="temperature">Temperature</option>
+        </select>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="fromValue"><strong>From:</strong></label>
+          <input type="number" id="fromValue" step="any" value="1" placeholder="Enter value" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-size:1rem;" />
+          <select id="fromUnit" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);"></select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label for="toValue"><strong>To:</strong></label>
+          <input type="text" id="toValue" readonly placeholder="Converted result" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-size:1rem; font-weight:600;" />
+          <select id="toUnit" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);"></select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 14px;">
+        <button type="button" class="btn" id="swapBtn">Swap Units</button>
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <p class="status-text" id="statusText">Type a number or switch units to convert live.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert Length, Weight, and Temperature Online</h2>
+      <p>Quickly switch between metric and imperial units—such as meters to feet, kilograms to pounds, or Celsius to Fahrenheit—directly on your phone or computer with no server uploads.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select <strong>Length</strong>, <strong>Weight / Mass</strong>, or <strong>Temperature</strong>.</li>
+        <li>Enter your number in the <strong>From</strong> box and choose both units.</li>
+        <li>Tap <strong>Swap Units</strong> to reverse the direction or <strong>Copy Result</strong> to copy the converted number.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this work offline once loaded?</strong> Yes. Every conversion formula runs locally in JavaScript inside your browser.</p>
+      <p><strong>Can I enter negative temperatures or decimals?</strong> Yes—both negative values (like <code>-40</code>) and decimal numbers are supported.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const categorySelect = document.getElementById("categorySelect");
+      const fromValue = document.getElementById("fromValue");
+      const toValue = document.getElementById("toValue");
+      const fromUnit = document.getElementById("fromUnit");
+      const toUnit = document.getElementById("toUnit");
+      const swapBtn = document.getElementById("swapBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      const CATEGORIES = {
+        length: {
+          defaultFrom: "m",
+          defaultTo: "ft",
+          units: {
+            mm: { label: "Millimeters (mm)", toBase: (v) => v / 1000, fromBase: (v) => v * 1000 },
+            cm: { label: "Centimeters (cm)", toBase: (v) => v / 100, fromBase: (v) => v * 100 },
+            m: { label: "Meters (m)", toBase: (v) => v, fromBase: (v) => v },
+            km: { label: "Kilometers (km)", toBase: (v) => v * 1000, fromBase: (v) => v / 1000 },
+            in: { label: "Inches (in)", toBase: (v) => v * 0.0254, fromBase: (v) => v / 0.0254 },
+            ft: { label: "Feet (ft)", toBase: (v) => v * 0.3048, fromBase: (v) => v / 0.3048 },
+            yd: { label: "Yards (yd)", toBase: (v) => v * 0.9144, fromBase: (v) => v / 0.9144 },
+            mi: { label: "Miles (mi)", toBase: (v) => v * 1609.344, fromBase: (v) => v / 1609.344 }
+          }
+        },
+        weight: {
+          defaultFrom: "kg",
+          defaultTo: "lb",
+          units: {
+            mg: { label: "Milligrams (mg)", toBase: (v) => v / 1e6, fromBase: (v) => v * 1e6 },
+            g: { label: "Grams (g)", toBase: (v) => v / 1000, fromBase: (v) => v * 1000 },
+            kg: { label: "Kilograms (kg)", toBase: (v) => v, fromBase: (v) => v },
+            t: { label: "Metric Tons (t)", toBase: (v) => v * 1000, fromBase: (v) => v / 1000 },
+            oz: { label: "Ounces (oz)", toBase: (v) => v * 0.028349523125, fromBase: (v) => v / 0.028349523125 },
+            lb: { label: "Pounds (lb)", toBase: (v) => v * 0.45359237, fromBase: (v) => v / 0.45359237 }
+          }
+        },
+        temperature: {
+          defaultFrom: "c",
+          defaultTo: "f",
+          units: {
+            c: { label: "Celsius (°C)", toBase: (v) => v, fromBase: (v) => v },
+            f: { label: "Fahrenheit (°F)", toBase: (v) => (v - 32) * (5 / 9), fromBase: (v) => v * (9 / 5) + 32 },
+            k: { label: "Kelvin (K)", toBase: (v) => v - 273.15, fromBase: (v) => v + 273.15 }
+          }
+        }
+      };
+
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) return "";
+        if (Math.abs(num) === 0) return "0";
+        const rounded = Number(num.toPrecision(10));
+        return String(rounded);
+      }
+
+      function populateUnits() {
+        const cat = CATEGORIES[categorySelect.value];
+        fromUnit.innerHTML = "";
+        toUnit.innerHTML = "";
+
+        Object.entries(cat.units).forEach(([key, info]) => {
+          const opt1 = document.createElement("option");
+          opt1.value = key;
+          opt1.textContent = info.label;
+          fromUnit.appendChild(opt1);
+
+          const opt2 = document.createElement("option");
+          opt2.value = key;
+          opt2.textContent = info.label;
+          toUnit.appendChild(opt2);
+        });
+
+        fromUnit.value = cat.defaultFrom;
+        toUnit.value = cat.defaultTo;
+        convert();
+      }
+
+      function convert() {
+        const raw = fromValue.value.trim();
+        if (raw === "") {
+          toValue.value = "";
+          statusText.textContent = "Enter a value above to convert.";
+          return;
+        }
+
+        const num = parseFloat(raw);
+        if (!Number.isFinite(num)) {
+          toValue.value = "";
+          statusText.textContent = "Please enter a valid number.";
+          return;
+        }
+
+        const cat = CATEGORIES[categorySelect.value];
+        const source = cat.units[fromUnit.value];
+        const target = cat.units[toUnit.value];
+
+        const baseVal = source.toBase(num);
+        const result = target.fromBase(baseVal);
+        const formatted = formatNumber(result);
+
+        toValue.value = formatted;
+        statusText.textContent = `${raw} ${source.label} = ${formatted} ${target.label}`;
+      }
+
+      categorySelect.addEventListener("change", populateUnits);
+      fromValue.addEventListener("input", convert);
+      fromUnit.addEventListener("change", convert);
+      toUnit.addEventListener("change", convert);
+
+      swapBtn.addEventListener("click", () => {
+        const prevFrom = fromUnit.value;
+        fromUnit.value = toUnit.value;
+        toUnit.value = prevFrom;
+        if (toValue.value !== "") {
+          fromValue.value = toValue.value;
+        }
+        convert();
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!toValue.value) {
+          statusText.textContent = "No result to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(toValue.value);
+          statusText.textContent = `Copied ${toValue.value} to clipboard.`;
+        } catch (err) {
+          toValue.select();
+          document.execCommand("copy");
+          statusText.textContent = `Copied ${toValue.value} to clipboard.`;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        fromValue.value = "";
+        toValue.value = "";
+        statusText.textContent = "Cleared. Enter a number above to convert.";
+      });
+
+      populateUnits();
+    })();
+  </script>
+</body>
+</html>
