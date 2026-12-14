@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Video to Shorts Cutter (9:16 Vertical &amp; Captions) — AllInOneTools</title>
+  <meta name="description" content="Turn long videos into 9:16 vertical Shorts online for free right in your browser. Trim clips, add caption text, and export locally with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Video to Shorts Cutter</h1>
+      <p>Select a segment from a video, reframe it into 9:16 vertical format for Shorts or Reels, add caption text, and save locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to choose a video file</strong> (MP4, WebM, MOV)</p>
+        <input type="file" id="videoInput" accept="video/*" style="display:none;" />
+      </div>
+
+      <video id="sourceVideo" playsinline muted controls style="width:100%; max-height:280px; border-radius:8px; background:#000; display:none; margin-bottom:14px;"></video>
+
+      <div class="controls">
+        <label for="startSec">Start (sec):</label>
+        <input type="number" id="startSec" min="0" value="0" step="1" style="width:85px; padding:8px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+
+        <label for="durationSec">Clip Length:</label>
+        <select id="durationSec" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="15">15 seconds</option>
+          <option value="30" selected>30 seconds</option>
+          <option value="45">45 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+
+        <label for="captionInput">Caption:</label>
+        <input type="text" id="captionInput" placeholder="Optional hook or subtitle" style="flex:1; min-width:180px; padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn" id="recordBtn" disabled>Create 9:16 Short Clip</button>
+        <button type="button" class="btn" id="stopBtn" style="background:#ef4444; color:#fff; display:none;">Stop Early</button>
+      </div>
+
+      <canvas id="shortsCanvas" width="720" height="1280" style="width:100%; max-width:270px; aspect-ratio:9/16; border-radius:10px; border:1px solid var(--border); background:#000; display:none; margin-top:12px;"></canvas>
+
+      <p class="status-text" id="statusText">Choose a video file first. Best for short-to-medium clips on mobile browsers.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Turn Long Videos Into 9:16 Vertical Shorts</h2>
+      <p>Vertical platforms like YouTube Shorts, Instagram Reels, and TikTok favor tall `9:16` videos with clear hooks. This browser tool crops your source footage into a vertical frame and lets you add a caption overlay without uploading your video to a server.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and choose a video file from your device.</li>
+        <li>Set your <strong>Start</strong> second, pick a <strong>Clip Length</strong> (15s to 60s), and enter an optional <strong>Caption</strong>.</li>
+        <li>Tap <strong>Create 9:16 Short Clip</strong> to render the vertical clip, then download the finished file.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Why does rendering take as long as the clip length?</strong> Because the browser captures frames in real time via Canvas and MediaRecorder instead of using expensive cloud servers.</p>
+      <p><strong>Are my videos uploaded anywhere?</strong> No. Everything happens locally in your browser tab.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const videoInput = document.getElementById("videoInput");
+      const sourceVideo = document.getElementById("sourceVideo");
+      const startSecInput = document.getElementById("startSec");
+      const durationSelect = document.getElementById("durationSec");
+      const captionInput = document.getElementById("captionInput");
+      const recordBtn = document.getElementById("recordBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const canvas = document.getElementById("shortsCanvas");
+      const statusText = document.getElementById("statusText");
+      const downloadArea = document.getElementById("downloadArea");
+
+      const ctx = canvas.getContext("2d");
+      let mediaRecorder = null;
+      let chunks = [];
+      let animId = null;
+      let timerId = null;
+
+      dropzone.addEventListener("click", () => videoInput.click());
+
+      videoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        sourceVideo.src = url;
+        sourceVideo.style.display = "block";
+        downloadArea.innerHTML = "";
+        recordBtn.disabled = false;
+        statusText.textContent = `Loaded "${file.name}". Set start time, clip length, and optional caption.`;
+      });
+
+      function pickMimeType() {
+        const candidates = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+          "video/mp4"
+        ];
+        for (const type of candidates) {
+          if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
+            return type;
+          }
+        }
+        return "";
+      }
+
+      function drawFrame() {
+        const vw = sourceVideo.videoWidth || 1280;
+        const vh = sourceVideo.videoHeight || 720;
+        const cw = canvas.width;
+        const ch = canvas.height;
+
+        // Fill background and center-crop video into 9:16 canvas
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, cw, ch);
+
+        const targetAspect = cw / ch;
+        const srcAspect = vw / vh;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+
+        if (srcAspect > targetAspect) {
+          sw = vh * targetAspect;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / targetAspect;
+          sy = (vh - sh) / 2;
+        }
+
+        ctx.drawImage(sourceVideo, sx, sy, sw, sh, 0, 0, cw, ch);
+
+        const caption = captionInput.value.trim();
+        if (caption) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+          ctx.fillRect(36, ch - 230, cw - 72, 110);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 34px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(caption.slice(0, 42), cw / 2, ch - 175);
+        }
+
+        if (!sourceVideo.paused && !sourceVideo.ended) {
+          animId = requestAnimationFrame(drawFrame);
+        }
+      }
+
+      function finishRecording(mimeType) {
+        if (animId) cancelAnimationFrame(animId);
+        if (timerId) clearTimeout(timerId);
+        sourceVideo.pause();
+        recordBtn.disabled = false;
+        stopBtn.style.display = "none";
+
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        if (!blob.size) {
+          statusText.textContent = "Recording produced empty data. Try a shorter clip or another browser.";
+          return;
+        }
+
+        const ext = (mimeType || "").includes("mp4") ? "mp4" : "webm";
+        const url = URL.createObjectURL(blob);
+        statusText.textContent = `Done! Your 9:16 Short clip is ready (${(blob.size / (1024 * 1024)).toFixed(2)} MB).`;
+        downloadArea.innerHTML = `<a class="btn" href="${url}" download="short-clip.${ext}">Download Short Clip (.${ext})</a>`;
+      }
+
+      recordBtn.addEventListener("click", () => {
+        if (!sourceVideo.src || typeof MediaRecorder === "undefined") {
+          statusText.textContent = "Video recording is not supported in this browser.";
+          return;
+        }
+
+        const startAt = Math.max(0, parseFloat(startSecInput.value) || 0);
+        const durationMs = (parseInt(durationSelect.value, 10) || 30) * 1000;
+        const mimeType = pickMimeType();
+
+        chunks = [];
+        downloadArea.innerHTML = "";
+        canvas.style.display = "block";
+        recordBtn.disabled = true;
+        stopBtn.style.display = "inline-block";
+        statusText.textContent = `Recording ${durationSelect.value}s vertical Short...`;
+
+        const stream = canvas.captureStream(30);
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => finishRecording(mediaRecorder.mimeType || mimeType);
+
+        sourceVideo.currentTime = startAt;
+        sourceVideo.onseeked = function () {
+          sourceVideo.onseeked = null;
+          mediaRecorder.start();
+          sourceVideo.play().then(() => {
+            drawFrame();
+            timerId = setTimeout(() => {
+              if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+              }
+            }, durationMs);
+          }).catch(() => {
+            statusText.textContent = "Playback was blocked by the browser. Tap play on the video preview first.";
+            recordBtn.disabled = false;
+            stopBtn.style.display = "none";
+          });
+        };
+      });
+
+      stopBtn.addEventListener("click", () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
