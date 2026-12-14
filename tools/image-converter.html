@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Image Format Converter (PNG, JPG & WebP) Online — Tools Collection Inventory</title>
+  <meta name="description" content="Convert images between PNG, JPG, and WebP online for free right in your browser with quality control and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Image Format Converter</h1>
+      <p>Convert images between PNG, JPG, and WebP right in your browser with adjustable quality and zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="imageInput"><strong>Select an Image (PNG, JPG, WebP, GIF, BMP):</strong></label>
+        <input type="file" id="imageInput" accept="image/*" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="targetFormat"><strong>Convert To:</strong></label>
+          <select id="targetFormat" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="image/webp" selected>WebP (.webp)</option>
+            <option value="image/jpeg">JPG (.jpg)</option>
+            <option value="image/png">PNG (.png)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="qualityRange"><strong>Quality (JPG / WebP): <span id="qualityValue">90%</span></strong></label>
+          <input type="range" id="qualityRange" min="10" max="100" value="90" style="width:100%; margin-top: 8px;" />
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 14px;">
+        <button type="button" class="btn" id="convertBtn" disabled>Convert & Download</button>
+      </div>
+
+      <div id="previewWrap" style="margin-top: 14px; display: none; text-align: center;">
+        <img id="previewImg" alt="Source image preview" style="max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border);" />
+      </div>
+
+      <p class="status-text" id="statusText">Choose an image file above to convert it between PNG, JPG, and WebP.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert PNG, JPG, and WebP in Your Browser</h2>
+      <p>Different formats suit different jobs—WebP and JPG keep photos lightweight for the web, while PNG preserves crisp graphics and transparency. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select an image from your device.</li>
+        <li>Pick your target format (<strong>WebP</strong>, <strong>JPG</strong>, or <strong>PNG</strong>) and adjust quality if converting to JPG or WebP.</li>
+        <li>Tap <strong>Convert & Download</strong> to save the converted file locally.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my images uploaded anywhere?</strong> No. Image decoding, format conversion, and saving happen locally inside your browser.</p>
+      <p><strong>Why does a transparent PNG get a white background when converted to JPG?</strong> The JPG format does not support alpha transparency, so transparent pixels are filled with white automatically.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const imageInput = document.getElementById("imageInput");
+      const targetFormat = document.getElementById("targetFormat");
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityValue = document.getElementById("qualityValue");
+      const convertBtn = document.getElementById("convertBtn");
+      const previewWrap = document.getElementById("previewWrap");
+      const previewImg = document.getElementById("previewImg");
+      const statusText = document.getElementById("statusText");
+
+      let loadedImage = null;
+      let baseName = "converted-image";
+
+      function syncQualityUi() {
+        const isLossy = targetFormat.value === "image/jpeg" || targetFormat.value === "image/webp";
+        qualityRange.disabled = !isLossy;
+        qualityValue.textContent = isLossy ? `${qualityRange.value}%` : "Lossless";
+      }
+
+      imageInput.addEventListener("change", () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) return;
+
+        baseName = file.name.replace(/\.[^.]+$/, "") || "converted-image";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            loadedImage = img;
+            previewImg.src = e.target.result;
+            previewWrap.style.display = "block";
+            convertBtn.disabled = false;
+            statusText.textContent = `Loaded "${file.name}" (${img.naturalWidth} × ${img.naturalHeight}px). Ready to convert.`;
+          };
+          img.onerror = () => {
+            statusText.textContent = "Could not load that image file. Try another image.";
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      targetFormat.addEventListener("change", syncQualityUi);
+      qualityRange.addEventListener("input", syncQualityUi);
+
+      convertBtn.addEventListener("click", () => {
+        if (!loadedImage) return;
+
+        const w = loadedImage.naturalWidth;
+        const h = loadedImage.naturalHeight;
+        const mime = targetFormat.value;
+        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+        const quality = Math.min(1, Math.max(0.1, parseInt(qualityRange.value, 10) / 100));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        if (mime === "image/jpeg") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.drawImage(loadedImage, 0, 0, w, h);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              statusText.textContent = "Conversion failed in this browser for the selected format.";
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${baseName}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            const kb = (blob.size / 1024).toFixed(1);
+            statusText.textContent = `Downloaded ${baseName}.${ext} (${kb} KB).`;
+          },
+          mime,
+          quality
+        );
+      });
+
+      syncQualityUi();
+    })();
+  </script>
+</body>
+</html>
