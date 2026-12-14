@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Background Remover Online (Transparent PNG) — AllInOneTools</title>
+  <meta name="description" content="Remove backgrounds from images online for free right in your browser. Download transparent PNG cutouts with zero uploads and complete privacy." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free AI Background Remover</h1>
+      <p>Remove image backgrounds right inside your browser and save a transparent PNG. Your photos never leave your device.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to select a photo</strong> (JPG, PNG, or WebP)</p>
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+        <div id="originalPreviewWrap" style="display:none; flex:1; min-width:220px;">
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:6px;">Original</p>
+          <img id="originalPreview" alt="Original uploaded image" style="max-width:100%; max-height:240px; border-radius:8px; border:1px solid var(--border);" />
+        </div>
+        <div id="resultPreviewWrap" style="display:none; flex:1; min-width:220px;">
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:6px;">Background Removed (PNG)</p>
+          <img id="resultPreview" alt="Background removed preview" style="max-width:100%; max-height:240px; border-radius:8px; border:1px solid var(--border); background:repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 20px 20px;" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn" id="removeBgBtn" disabled>Remove Background</button>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a photo first. First-time processing downloads and caches the browser model.</p>
+      <div id="downloadArea" style="margin-top: 14px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Remove Photo Backgrounds for Free</h2>
+      <p>Clean transparent cutouts are useful for profile pictures, product listings, thumbnails, and graphic design. Because processing happens inside your browser, your images stay on your own device.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload box above and choose a clear photo from your device.</li>
+        <li>Tap <strong>Remove Background</strong> and wait while the browser processes the image.</li>
+        <li>Tap <strong>Download Transparent PNG</strong> to save your cutout.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Why does the first run take longer on mobile?</strong> On the first use, the browser fetches and caches the model assets locally; later runs can reuse that cache.</p>
+      <p><strong>Are my photos uploaded to a server?</strong> No. Background removal runs client-side in the browser.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script type="module">
+    import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+
+    const dropzone = document.getElementById("dropzone");
+    const photoInput = document.getElementById("photoInput");
+    const removeBgBtn = document.getElementById("removeBgBtn");
+    const statusText = document.getElementById("statusText");
+    const downloadArea = document.getElementById("downloadArea");
+    const originalPreviewWrap = document.getElementById("originalPreviewWrap");
+    const originalPreview = document.getElementById("originalPreview");
+    const resultPreviewWrap = document.getElementById("resultPreviewWrap");
+    const resultPreview = document.getElementById("resultPreview");
+
+    let selectedFile = null;
+
+    dropzone.addEventListener("click", () => photoInput.click());
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      removeBgBtn.disabled = false;
+      downloadArea.innerHTML = "";
+      resultPreviewWrap.style.display = "none";
+
+      originalPreview.src = URL.createObjectURL(file);
+      originalPreviewWrap.style.display = "block";
+      statusText.textContent = `Loaded "${file.name}". Tap Remove Background to start.`;
+    });
+
+    removeBgBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      removeBgBtn.disabled = true;
+      downloadArea.innerHTML = "";
+      statusText.textContent = "Processing image in browser (preparing model & removing background)...";
+
+      try {
+        const resultBlob = await removeBackground(selectedFile, {
+          output: { format: "image/png" }
+        });
+
+        const url = URL.createObjectURL(resultBlob);
+        const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
+
+        resultPreview.src = url;
+        resultPreviewWrap.style.display = "block";
+        statusText.textContent = "Done! Background removed in your browser.";
+        downloadArea.innerHTML = `<a class="btn" href="${url}" download="${baseName}-no-bg.png">Download Transparent PNG</a>`;
+      } catch (err) {
+        statusText.textContent = "Could not process this image on your current device/browser. Try a smaller photo or another browser.";
+      } finally {
+        removeBgBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
