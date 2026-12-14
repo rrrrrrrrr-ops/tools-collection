@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free HEX, RGB & HSL Color Converter Online — Tools Collection Inventory</title>
+  <meta name="description" content="Convert colors between HEX, RGB, and HSL online for free right in your browser with live color preview and one-click copy." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Color Converter (HEX, RGB, HSL)</h1>
+      <p>Pick a color or enter a HEX or RGB value to convert between HEX, RGB, and HSL formats right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="gap: 16px; align-items: center;">
+        <label for="colorPicker"><strong>Color Picker:</strong></label>
+        <input type="color" id="colorPicker" value="#3b82f6" style="width: 64px; height: 42px; padding: 2px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer;" />
+        <div id="colorSwatch" style="flex: 1; min-width: 140px; height: 42px; border-radius: 8px; border: 1px solid var(--border); background: #3b82f6;"></div>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px;">
+        <label for="hexInput"><strong>HEX:</strong></label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="hexInput" value="#3B82F6" style="flex: 1; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); font-family: monospace;" />
+          <button type="button" class="btn" data-copy="hexInput">Copy</button>
+        </div>
+
+        <label for="rgbInput"><strong>RGB:</strong></label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="rgbInput" value="rgb(59, 130, 246)" style="flex: 1; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); font-family: monospace;" />
+          <button type="button" class="btn" data-copy="rgbInput">Copy</button>
+        </div>
+
+        <label for="hslInput"><strong>HSL:</strong></label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="hslInput" value="hsl(217, 91%, 60%)" style="flex: 1; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); font-family: monospace;" />
+          <button type="button" class="btn" data-copy="hslInput">Copy</button>
+        </div>
+      </div>
+
+      <p class="status-text" id="statusText">Pick a color or edit HEX / RGB to update all formats live.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert HEX, RGB, and HSL Colors</h2>
+      <p>Designers and developers often need the same color in different formats for CSS, design tools, and UI specs. Everything converts locally in your browser with no server uploads.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Use the color picker or type a HEX code (like <code>#3B82F6</code>) or RGB value (like <code>rgb(59, 130, 246)</code>).</li>
+        <li>Inspect the live preview swatch and converted HEX, RGB, and HSL values.</li>
+        <li>Tap <strong>Copy</strong> next to any format to copy it to your clipboard.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this require an internet connection after loading?</strong> Once the page is loaded, all color math runs locally in JavaScript.</p>
+      <p><strong>Can I paste 3-digit HEX codes?</strong> Yes, shorthand codes like <code>#09f</code> are supported automatically.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const colorPicker = document.getElementById("colorPicker");
+      const colorSwatch = document.getElementById("colorSwatch");
+      const hexInput = document.getElementById("hexInput");
+      const rgbInput = document.getElementById("rgbInput");
+      const hslInput = document.getElementById("hslInput");
+      const statusText = document.getElementById("statusText");
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function normalizeHex(raw) {
+        let s = raw.trim().replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(s)) {
+          s = s.split("").map((ch) => ch + ch).join("");
+        }
+        if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+        return "#" + s.toUpperCase();
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex({ r, g, b }) {
+        const toHex = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0").toUpperCase();
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      }
+
+      function parseRgb(raw) {
+        const match = raw.trim().match(/^rgba?\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)(?:\s*[,/]\s*[^)]+)?\s*\)$/i);
+        if (!match) return null;
+        return {
+          r: clamp(Math.round(parseFloat(match[1])), 0, 255),
+          g: clamp(Math.round(parseFloat(match[2])), 0, 255),
+          b: clamp(Math.round(parseFloat(match[3])), 0, 255)
+        };
+      }
+
+      function rgbToHsl({ r, g, b }) {
+        const rn = r / 255;
+        const gn = g / 255;
+        const bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
+        const delta = max - min;
+
+        let h = 0;
+        if (delta !== 0) {
+          if (max === rn) h = ((gn - bn) / delta) % 6;
+          else if (max === gn) h = (bn - rn) / delta + 2;
+          else h = (rn - gn) / delta + 4;
+          h = Math.round(h * 60);
+          if (h < 0) h += 360;
+        }
+
+        const l = (max + min) / 2;
+        const s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+
+        return {
+          h,
+          s: Math.round(s * 100),
+          l: Math.round(l * 100)
+        };
+      }
+
+      function syncFromRgb(rgb, sourceLabel) {
+        const hex = rgbToHex(rgb);
+        const hsl = rgbToHsl(rgb);
+
+        colorPicker.value = hex.toLowerCase();
+        colorSwatch.style.background = hex;
+        hexInput.value = hex;
+        rgbInput.value = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        hslInput.value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        statusText.textContent = `Updated from ${sourceLabel}: ${hex}`;
+      }
+
+      colorPicker.addEventListener("input", () => {
+        const hex = normalizeHex(colorPicker.value);
+        if (hex) syncFromRgb(hexToRgb(hex), "color picker");
+      });
+
+      hexInput.addEventListener("input", () => {
+        const hex = normalizeHex(hexInput.value);
+        if (hex) {
+          syncFromRgb(hexToRgb(hex), "HEX");
+        } else {
+          statusText.textContent = "Enter a valid 3-digit or 6-digit HEX code (e.g. #3B82F6).";
+        }
+      });
+
+      rgbInput.addEventListener("input", () => {
+        const rgb = parseRgb(rgbInput.value);
+        if (rgb) {
+          syncFromRgb(rgb, "RGB");
+        } else {
+          statusText.textContent = "Enter a valid RGB value (e.g. rgb(59, 130, 246)).";
+        }
+      });
+
+      document.querySelectorAll("button[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target || !target.value) return;
+          try {
+            await navigator.clipboard.writeText(target.value);
+            statusText.textContent = `Copied ${target.value} to clipboard.`;
+          } catch (err) {
+            target.select();
+            document.execCommand("copy");
+            statusText.textContent = `Copied ${target.value} to clipboard.`;
+          }
+        });
+      });
+
+      syncFromRgb(hexToRgb("#3B82F6"), "default color");
+    })();
+  </script>
+</body>
+</html>
