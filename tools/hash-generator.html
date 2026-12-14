@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free SHA-256 & SHA-512 Hash Generator Online — Tools Collection Inventory</title>
+  <meta name="description" content="Generate SHA-256, SHA-512, SHA-384, and SHA-1 hashes for text or files online for free right in your browser using Web Crypto with zero uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online SHA-256 & SHA-512 Hash Generator</h1>
+      <p>Compute cryptographic hashes for text strings or local files directly in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="hashTextInput"><strong>Text Input:</strong></label>
+        <textarea id="hashTextInput" rows="5" placeholder="Type or paste text to hash..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="hashFileInput"><strong>Or Select a Local File (Checksum Verification):</strong></label>
+        <input type="file" id="hashFileInput" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label for="algoSelect"><strong>Algorithm:</strong></label>
+        <select id="algoSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="SHA-256" selected>SHA-256</option>
+          <option value="SHA-512">SHA-512</option>
+          <option value="SHA-384">SHA-384</option>
+          <option value="SHA-1">SHA-1</option>
+        </select>
+
+        <label><input type="checkbox" id="uppercaseHex" /> Uppercase hex</label>
+        <button type="button" class="btn" id="hashBtn">Generate Hash</button>
+        <button type="button" class="btn" id="copyBtn">Copy Hash</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="hashOutput"><strong>Hash Digest Output:</strong></label>
+        <input type="text" id="hashOutput" readonly placeholder="Generated hash will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem;" />
+      </div>
+
+      <p class="status-text" id="statusText">Enter text or pick a file above to compute its hash locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Generate SHA-256 and SHA-512 Hashes in Your Browser</h2>
+      <p>Cryptographic hashes produce a fixed-length fingerprint for text or downloaded files so you can verify file integrity or check data consistency. Everything runs locally via the browser's Web Crypto API.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Type text into the box or choose a file from your device.</li>
+        <li>Select your hash algorithm (<strong>SHA-256</strong> is standard for most checksums and security tasks).</li>
+        <li>Tap <strong>Generate Hash</strong> and then <strong>Copy Hash</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my files or text sent to any server?</strong> No. Hashing uses <code>crypto.subtle.digest()</code> locally inside your browser.</p>
+      <p><strong>Can a SHA hash be reversed back into the original text?</strong> No. Cryptographic hash functions are one-way digests.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const hashTextInput = document.getElementById("hashTextInput");
+      const hashFileInput = document.getElementById("hashFileInput");
+      const algoSelect = document.getElementById("algoSelect");
+      const uppercaseHex = document.getElementById("uppercaseHex");
+      const hashBtn = document.getElementById("hashBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const hashOutput = document.getElementById("hashOutput");
+      const statusText = document.getElementById("statusText");
+
+      let lastBuffer = null;
+      let lastSourceLabel = "";
+
+      function bufferToHex(arrayBuffer, upper) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const parts = new Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+          const hex = bytes[i].toString(16).padStart(2, "0");
+          parts[i] = upper ? hex.toUpperCase() : hex;
+        }
+        return parts.join("");
+      }
+
+      async function computeFromBuffer(buffer, label) {
+        if (!window.crypto || !window.crypto.subtle) {
+          statusText.textContent = "Web Crypto API is unavailable in this browser context.";
+          return;
+        }
+
+        const algo = algoSelect.value;
+        try {
+          const digest = await window.crypto.subtle.digest(algo, buffer);
+          const hex = bufferToHex(digest, uppercaseHex.checked);
+          hashOutput.value = hex;
+          statusText.textContent = `${algo} hash generated for ${label}.`;
+        } catch (err) {
+          hashOutput.value = "";
+          statusText.textContent = `Could not compute ${algo} hash: ${err.message}`;
+        }
+      }
+
+      hashFileInput.addEventListener("change", async () => {
+        const file = hashFileInput.files && hashFileInput.files[0];
+        if (!file) return;
+        hashTextInput.value = "";
+        lastBuffer = await file.arrayBuffer();
+        lastSourceLabel = `file "${file.name}"`;
+        await computeFromBuffer(lastBuffer, lastSourceLabel);
+      });
+
+      hashTextInput.addEventListener("input", () => {
+        if (hashTextInput.value.length > 0) {
+          hashFileInput.value = "";
+        }
+      });
+
+      hashBtn.addEventListener("click", async () => {
+        if (hashFileInput.files && hashFileInput.files[0]) {
+          lastBuffer = await hashFileInput.files[0].arrayBuffer();
+          lastSourceLabel = `file "${hashFileInput.files[0].name}"`;
+          await computeFromBuffer(lastBuffer, lastSourceLabel);
+          return;
+        }
+
+        if (!hashTextInput.value) {
+          hashOutput.value = "";
+          statusText.textContent = "Type some text or select a file first.";
+          return;
+        }
+
+        lastBuffer = new TextEncoder().encode(hashTextInput.value).buffer;
+        lastSourceLabel = `text (${hashTextInput.value.length} chars)`;
+        await computeFromBuffer(lastBuffer, lastSourceLabel);
+      });
+
+      uppercaseHex.addEventListener("change", () => {
+        if (!hashOutput.value) return;
+        hashOutput.value = uppercaseHex.checked
+          ? hashOutput.value.toUpperCase()
+          : hashOutput.value.toLowerCase();
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!hashOutput.value) {
+          statusText.textContent = "Generate a hash first.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(hashOutput.value);
+          statusText.textContent = "Hash copied to clipboard.";
+        } catch (err) {
+          hashOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Hash copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        hashTextInput.value = "";
+        hashFileInput.value = "";
+        hashOutput.value = "";
+        lastBuffer = null;
+        lastSourceLabel = "";
+        statusText.textContent = "Cleared. Enter text or pick a file above.";
+      });
+    })();
+  </script>
+</body>
+</html>
