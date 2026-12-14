@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free ZIP Extractor Online (Unzip Files in Browser) — AllInOneTools</title>
+  <meta name="description" content="Open and extract ZIP files online for free right in your browser. Unzip archives safely on your phone or PC with zero file uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online ZIP Extractor</h1>
+      <p>Browse and extract files inside any ZIP archive directly on your device. No upload limits, no server storage.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Tap to select a .ZIP file</strong> from your device</p>
+        <input type="file" id="zipInput" accept=".zip,application/zip,application/x-zip-compressed" style="display:none;" />
+      </div>
+
+      <p class="status-text" id="statusText">Choose a ZIP archive to view and extract its contents.</p>
+      <div id="fileList" style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;"></div>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Unzip Files Online Without Installing Software</h2>
+      <p>Need to open a compressed `.zip` folder on a phone, tablet, or shared computer? Our browser-based ZIP extractor unpacks archive contents locally in seconds.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Tap the upload area above and pick your <strong>.zip</strong> archive.</li>
+        <li>Wait a moment while the archive contents appear in the list below.</li>
+        <li>Tap <strong>Download</strong> next to any file inside the ZIP to save it directly to your device.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my ZIP file uploaded online?</strong> No. JSZip reads and decompresses the archive inside your browser's local memory, keeping sensitive documents 100% private.</p>
+      <p><strong>Can I extract password-protected ZIPs?</strong> Standard unencrypted ZIP archives are supported directly in the browser.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const zipInput = document.getElementById("zipInput");
+      const statusText = document.getElementById("statusText");
+      const fileList = document.getElementById("fileList");
+
+      dropzone.addEventListener("click", () => zipInput.click());
+
+      zipInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        fileList.innerHTML = "";
+        statusText.textContent = `Reading ${file.name}...`;
+
+        try {
+          const zip = await JSZip.loadAsync(file);
+          const entries = Object.values(zip.files).filter((item) => !item.dir);
+
+          if (!entries.length) {
+            statusText.textContent = "This ZIP archive is empty.";
+            return;
+          }
+
+          statusText.textContent = `Found ${entries.length} file(s) inside ${file.name}:`;
+
+          entries.forEach((entry) => {
+            const row = document.createElement("div");
+            row.style.cssText =
+              "display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; flex-wrap:wrap;";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = entry.name;
+            nameSpan.style.cssText = "font-size:0.92rem; word-break:break-all;";
+
+            const dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.className = "btn";
+            dlBtn.style.cssText = "padding:6px 12px; font-size:0.85rem;";
+            dlBtn.textContent = "Download";
+
+            dlBtn.addEventListener("click", async () => {
+              dlBtn.disabled = true;
+              dlBtn.textContent = "Extracting...";
+              const blob = await entry.async("blob");
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = entry.name.split("/").pop();
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              dlBtn.disabled = false;
+              dlBtn.textContent = "Download";
+            });
+
+            row.appendChild(nameSpan);
+            row.appendChild(dlBtn);
+            fileList.appendChild(row);
+          });
+        } catch (err) {
+          statusText.textContent = "Could not open this ZIP file. Please make sure it is a valid, unencrypted .zip archive.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
