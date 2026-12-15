@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free CSS & JSON Minifier and Beautifier Online — Tools Collection Inventory</title>
+  <meta name="description" content="Format, beautify, or minify CSS and JSON code online for free right in your browser with byte savings stats and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online CSS & JSON Minifier / Beautifier</h1>
+      <p>Beautify messy CSS or JSON for readability, or minify code to strip whitespace and comments right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls">
+        <label for="langSelect"><strong>Language:</strong></label>
+        <select id="langSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="css" selected>CSS</option>
+          <option value="json">JSON</option>
+        </select>
+
+        <label for="indentSelect"><strong>Indent:</strong></label>
+        <select id="indentSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="codeInput"><strong>Input CSS or JSON:</strong></label>
+        <textarea id="codeInput" rows="8" placeholder="Paste CSS rules or JSON payload here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="beautifyBtn">Beautify / Format</button>
+        <button type="button" class="btn" id="minifyBtn">Minify / Compress</button>
+        <button type="button" class="btn" id="copyBtn">Copy Output</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="codeOutput"><strong>Formatted / Minified Output:</strong></label>
+        <textarea id="codeOutput" rows="8" readonly placeholder="Output will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Paste CSS or JSON above and tap Beautify / Format or Minify / Compress.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Format or Minify CSS and JSON in Your Browser</h2>
+      <p>Beautifying turns compact single-line stylesheets or API payloads into clean, indented blocks that are easy to inspect. Minifying removes comments and unnecessary whitespace to shrink file size before deployment. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select <strong>CSS</strong> or <strong>JSON</strong> and choose your preferred indentation size.</li>
+        <li>Paste your code into the <strong>Input</strong> box above.</li>
+        <li>Tap <strong>Beautify / Format</strong> for readable indentation or <strong>Minify / Compress</strong> to reduce byte size.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Is my code or JSON payload uploaded to any server?</strong> No. Formatting and minification happen 100% locally in JavaScript inside your browser.</p>
+      <p><strong>Does CSS minification preserve strings and URLs?</strong> Yes. Quoted strings and <code>url(...)</code> values are protected while comments and extra spaces around braces, colons, and semicolons are stripped.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const langSelect = document.getElementById("langSelect");
+      const indentSelect = document.getElementById("indentSelect");
+      const codeInput = document.getElementById("codeInput");
+      const beautifyBtn = document.getElementById("beautifyBtn");
+      const minifyBtn = document.getElementById("minifyBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const codeOutput = document.getElementById("codeOutput");
+      const statusText = document.getElementById("statusText");
+
+      function getIndent() {
+        if (indentSelect.value === "tab") return "\t";
+        return " ".repeat(parseInt(indentSelect.value, 10) || 2);
+      }
+
+      function minifyCss(css) {
+        const preserved = [];
+        let clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+        clean = clean.replace(/(["'])(?:\\.|(?!\1)[^\\])*\1/g, (match) => {
+          const token = `__STR_${preserved.length}__`;
+          preserved.push(match);
+          return token;
+        });
+
+        clean = clean
+          .replace(/\s+/g, " ")
+          .replace(/\s*([{}:;,>+~])\s*/g, "$1")
+          .replace(/;}/g, "}")
+          .trim();
+
+        return clean.replace(/__STR_(\d+)__/g, (_, idx) => preserved[Number(idx)]);
+      }
+
+      function beautifyCss(css, indentStr) {
+        const preserved = [];
+        let clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+        clean = clean.replace(/(["'])(?:\\.|(?!\1)[^\\])*\1/g, (match) => {
+          const token = `__STR_${preserved.length}__`;
+          preserved.push(match);
+          return token;
+        });
+
+        clean = clean
+          .replace(/\s+/g, " ")
+          .replace(/\s*{\s*/g, " {\n")
+          .replace(/\s*}\s*/g, "\n}\n")
+          .replace(/\s*;\s*/g, ";\n")
+          .replace(/\s*:\s*/g, ": ")
+          .replace(/\s*,\s*/g, ", ");
+
+        const lines = clean.split("\n");
+        let level = 0;
+        const formatted = [];
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+
+          if (line.startsWith("}")) {
+            level = Math.max(0, level - 1);
+          }
+
+          formatted.push(indentStr.repeat(level) + line);
+
+          if (line.endsWith("{")) {
+            level++;
+          }
+        }
+
+        const joined = formatted.join("\n").replace(/\n}/g, "\n}\n").trim();
+        return joined.replace(/__STR_(\d+)__/g, (_, idx) => preserved[Number(idx)]);
+      }
+
+      function reportStats(actionLabel, originalStr, outputStr) {
+        const origBytes = new TextEncoder().encode(originalStr).length;
+        const outBytes = new TextEncoder().encode(outputStr).length;
+        const diff = origBytes - outBytes;
+        const pct = origBytes > 0 ? Math.round((Math.abs(diff) / origBytes) * 100) : 0;
+        const deltaNote =
+          diff > 0
+            ? `saved ${diff.toLocaleString()} bytes (-${pct}%)`
+            : diff < 0
+            ? `+${Math.abs(diff).toLocaleString()} bytes expanded`
+            : "same byte size";
+        statusText.textContent = `${actionLabel} (${origBytes.toLocaleString()} B -> ${outBytes.toLocaleString()} B, ${deltaNote}).`;
+      }
+
+      beautifyBtn.addEventListener("click", () => {
+        const raw = codeInput.value.trim();
+        if (!raw) {
+          statusText.textContent = "Paste CSS or JSON code first.";
+          return;
+        }
+
+        const lang = langSelect.value;
+        const indent = getIndent();
+
+        if (lang === "json") {
+          try {
+            const parsed = JSON.parse(raw);
+            const out = JSON.stringify(parsed, null, indent);
+            codeOutput.value = out;
+            reportStats("JSON formatted", raw, out);
+          } catch (err) {
+            codeOutput.value = "";
+            statusText.textContent = `Invalid JSON: ${err.message}`;
+          }
+        } else {
+          const out = beautifyCss(raw, indent);
+          codeOutput.value = out;
+          reportStats("CSS formatted", raw, out);
+        }
+      });
+
+      minifyBtn.addEventListener("click", () => {
+        const raw = codeInput.value.trim();
+        if (!raw) {
+          statusText.textContent = "Paste CSS or JSON code first.";
+          return;
+        }
+
+        const lang = langSelect.value;
+
+        if (lang === "json") {
+          try {
+            const parsed = JSON.parse(raw);
+            const out = JSON.stringify(parsed);
+            codeOutput.value = out;
+            reportStats("JSON minified", raw, out);
+          } catch (err) {
+            codeOutput.value = "";
+            statusText.textContent = `Invalid JSON: ${err.message}`;
+          }
+        } else {
+          const out = minifyCss(raw);
+          codeOutput.value = out;
+          reportStats("CSS minified", raw, out);
+        }
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!codeOutput.value) {
+          statusText.textContent = "No output to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(codeOutput.value);
+          statusText.textContent = "Output copied to clipboard.";
+        } catch (err) {
+          codeOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Output copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        codeInput.value = "";
+        codeOutput.value = "";
+        statusText.textContent = "Cleared. Paste CSS or JSON above to start.";
+      });
+    })();
+  </script>
+</body>
+</html>
