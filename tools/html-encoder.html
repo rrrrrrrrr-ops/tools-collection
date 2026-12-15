@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free HTML Entity Encoder & Decoder Online — Tools Collection Inventory</title>
+  <meta name="description" content="Encode or decode HTML entities online for free right in your browser to safely display code snippets or unescape entities with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online HTML Entity Encoder & Decoder</h1>
+      <p>Convert raw HTML tags and symbols into safe HTML entities or decode encoded entities back into text right in your browser.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="htmlInput"><strong>Input Text or HTML:</strong></label>
+        <textarea id="htmlInput" rows="6" placeholder='Paste raw HTML like <div class="card">Hello &amp; welcome</div> or encoded entities like &lt;p&gt;Hi&lt;/p&gt;...' style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="encodeBtn">Encode HTML</button>
+        <button type="button" class="btn" id="decodeBtn">Decode HTML</button>
+        <button type="button" class="btn" id="swapBtn">Swap</button>
+        <button type="button" class="btn" id="copyBtn">Copy Output</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="htmlOutput"><strong>Output:</strong></label>
+        <textarea id="htmlOutput" rows="6" readonly placeholder="Encoded or decoded result will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Paste text or HTML above and tap Encode HTML or Decode HTML.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Encode and Decode HTML Entities in Your Browser</h2>
+      <p>Characters like <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, and quotes have special meaning in HTML markup. Encoding turns them into safe character entities so browsers display them literally instead of parsing them as tags, while decoding restores original text.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste raw markup or entity-encoded text into the <strong>Input</strong> box.</li>
+        <li>Tap <strong>Encode HTML</strong> to escape special characters or <strong>Decode HTML</strong> to convert entities back to text.</li>
+        <li>Use <strong>Swap</strong> to move output back into input or <strong>Copy Output</strong> to grab the result.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my snippets sent to any server?</strong> No. Encoding and decoding happen 100% locally in your browser.</p>
+      <p><strong>Which characters are escaped during encoding?</strong> Ampersands (<code>&amp;amp;</code>), less-than (<code>&amp;lt;</code>), greater-than (<code>&amp;gt;</code>), double quotes (<code>&amp;quot;</code>), and single quotes (<code>&amp;#39;</code>) are converted cleanly.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const htmlInput = document.getElementById("htmlInput");
+      const htmlOutput = document.getElementById("htmlOutput");
+      const encodeBtn = document.getElementById("encodeBtn");
+      const decodeBtn = document.getElementById("decodeBtn");
+      const swapBtn = document.getElementById("swapBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function encodeEntities(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function decodeEntities(str) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(`<!DOCTYPE html><body>${str}</body>`, "text/html");
+        return doc.body.textContent || "";
+      }
+
+      encodeBtn.addEventListener("click", () => {
+        if (!htmlInput.value) {
+          statusText.textContent = "Please enter text or HTML to encode.";
+          return;
+        }
+        htmlOutput.value = encodeEntities(htmlInput.value);
+        statusText.textContent = "Encoded special HTML characters into entities.";
+      });
+
+      decodeBtn.addEventListener("click", () => {
+        if (!htmlInput.value) {
+          statusText.textContent = "Please paste HTML entities to decode.";
+          return;
+        }
+        htmlOutput.value = decodeEntities(htmlInput.value);
+        statusText.textContent = "Decoded HTML entities into plain text.";
+      });
+
+      swapBtn.addEventListener("click", () => {
+        if (!htmlOutput.value) {
+          statusText.textContent = "Nothing in Output to swap into Input.";
+          return;
+        }
+        htmlInput.value = htmlOutput.value;
+        htmlOutput.value = "";
+        statusText.textContent = "Moved Output into Input.";
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!htmlOutput.value) {
+          statusText.textContent = "No output to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(htmlOutput.value);
+          statusText.textContent = "Output copied to clipboard.";
+        } catch (err) {
+          htmlOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "Output copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        htmlInput.value = "";
+        htmlOutput.value = "";
+        statusText.textContent = "Cleared. Paste text or HTML above to start.";
+      });
+    })();
+  </script>
+</body>
+</html>
