@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Image to PDF Converter Online (JPG & PNG to PDF) — Tools Collection Inventory</title>
+  <meta name="description" content="Convert JPG and PNG images into a single PDF document online for free right in your browser with page size and margin options and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Image to PDF Converter</h1>
+      <p>Combine one or more JPG or PNG images into a clean PDF document right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="imagesInput"><strong>Select Images (JPG or PNG — single or multiple):</strong></label>
+        <input type="file" id="imagesInput" accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png" multiple style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="pageSizeSelect"><strong>Page Size:</strong></label>
+          <select id="pageSizeSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="a4" selected>A4 (595 × 842 pt)</option>
+            <option value="letter">Letter (612 × 792 pt)</option>
+            <option value="fit">Fit to Image Size</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="marginSelect"><strong>Page Margin:</strong></label>
+          <select id="marginSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="24" selected>Standard (24 pt)</option>
+            <option value="0">None (0 pt)</option>
+            <option value="48">Wide (48 pt)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 14px;">
+        <button type="button" class="btn" id="createPdfBtn" disabled>Create & Download PDF</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div id="fileListPreview" style="margin-top: 12px; font-family: monospace; font-size: 0.9rem; color: var(--muted);"></div>
+      <p class="status-text" id="statusText">Choose one or more JPG or PNG images above to generate a PDF locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert JPG and PNG Images to PDF in Your Browser</h2>
+      <p>Turning photos, receipts, scans, or design screenshots into a single PDF makes sharing and printing straightforward. Everything runs locally in your browser using <code>pdf-lib</code>.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select one or multiple JPG or PNG images from your device in the order you want them placed.</li>
+        <li>Choose your page size (<strong>A4</strong>, <strong>Letter</strong>, or <strong>Fit to Image Size</strong>) and margin width.</li>
+        <li>Tap <strong>Create & Download PDF</strong> to save the generated PDF locally.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my images uploaded to any server?</strong> No. PDF creation happens 100% locally in your browser tab.</p>
+      <p><strong>Why does the picker accept JPG and PNG?</strong> <code>pdf-lib</code> natively embeds JPEG and PNG image bytes cleanly while preserving resolution.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const imagesInput = document.getElementById("imagesInput");
+      const pageSizeSelect = document.getElementById("pageSizeSelect");
+      const marginSelect = document.getElementById("marginSelect");
+      const createPdfBtn = document.getElementById("createPdfBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const fileListPreview = document.getElementById("fileListPreview");
+      const statusText = document.getElementById("statusText");
+
+      let selectedFiles = [];
+
+      function isPngFile(file) {
+        return file.type === "image/png" || /\.png$/i.test(file.name);
+      }
+
+      function isJpgFile(file) {
+        return (
+          file.type === "image/jpeg" ||
+          file.type === "image/jpg" ||
+          /\.(jpe?g)$/i.test(file.name)
+        );
+      }
+
+      imagesInput.addEventListener("change", () => {
+        const files = Array.from(imagesInput.files || []);
+        const valid = files.filter((f) => isPngFile(f) || isJpgFile(f));
+        const rejectedCount = files.length - valid.length;
+
+        selectedFiles = valid;
+        createPdfBtn.disabled = selectedFiles.length === 0;
+
+        if (selectedFiles.length === 0) {
+          fileListPreview.textContent = "";
+          statusText.textContent = "Please choose at least one valid JPG or PNG image.";
+          return;
+        }
+
+        fileListPreview.innerHTML = selectedFiles
+          .map((f, idx) => `${idx + 1}. ${f.name} (${(f.size / 1024).toFixed(1)} KB)`)
+          .join("<br>");
+
+        statusText.textContent =
+          rejectedCount > 0
+            ? `Loaded ${selectedFiles.length} supported image(s); skipped ${rejectedCount} unsupported file(s).`
+            : `Loaded ${selectedFiles.length} ${selectedFiles.length === 1 ? "image" : "images"} ready for PDF export.`;
+      });
+
+      function getPageDimensions(pageMode, imgWidth, imgHeight, margin) {
+        if (pageMode === "fit") {
+          return [Math.max(72, imgWidth + margin * 2), Math.max(72, imgHeight + margin * 2)];
+        }
+        if (pageMode === "letter") {
+          return [612, 792];
+        }
+        return [595.28, 841.89];
+      }
+
+      createPdfBtn.addEventListener("click", async () => {
+        if (!selectedFiles.length) return;
+        if (!window.PDFLib || !window.PDFLib.PDFDocument) {
+          statusText.textContent = "PDF library failed to load. Check your connection and refresh.";
+          return;
+        }
+
+        try {
+          createPdfBtn.disabled = true;
+          statusText.textContent = "Building PDF locally...";
+
+          const pdfDoc = await window.PDFLib.PDFDocument.create();
+          const pageMode = pageSizeSelect.value;
+          const margin = parseInt(marginSelect.value, 10) || 0;
+
+          for (const file of selectedFiles) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const embedded = isPngFile(file)
+              ? await pdfDoc.embedPng(bytes)
+              : await pdfDoc.embedJpg(bytes);
+
+            const dims = embedded.scale(1);
+            const [pageW, pageH] = getPageDimensions(pageMode, dims.width, dims.height, margin);
+            const page = pdfDoc.addPage([pageW, pageH]);
+
+            const availW = Math.max(20, pageW - margin * 2);
+            const availH = Math.max(20, pageH - margin * 2);
+            const scaled = embedded.scaleToFit(availW, availH);
+
+            const x = (pageW - scaled.width) / 2;
+            const y = (pageH - scaled.height) / 2;
+
+            page.drawImage(embedded, {
+              x,
+              y,
+              width: scaled.width,
+              height: scaled.height
+            });
+          }
+
+          const pdfBytes = await pdfDoc.save();
+          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "images-to-pdf.pdf";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          statusText.textContent = `Downloaded images-to-pdf.pdf (${selectedFiles.length} ${
+            selectedFiles.length === 1 ? "page" : "pages"
+          }, ${(blob.size / 1024).toFixed(1)} KB).`;
+        } catch (err) {
+          statusText.textContent = `Could not create PDF: ${err.message}`;
+        } finally {
+          createPdfBtn.disabled = selectedFiles.length === 0;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        imagesInput.value = "";
+        selectedFiles = [];
+        fileListPreview.textContent = "";
+        createPdfBtn.disabled = true;
+        statusText.textContent = "Cleared. Select one or more JPG or PNG images above.";
+      });
+    })();
+  </script>
+</body>
+</html>
