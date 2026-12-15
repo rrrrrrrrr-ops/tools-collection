@@ -31,7 +31,7 @@
           </div>
           <div class="footer-links">
             <a href="${prefix}about.html">About</a>
-            <a href="${prefix}privacy-policy.html">Privacy Policy</a>
+            <a href="${prefix}privacy.html">Privacy Policy</a>
             <a href="${prefix}contact.html">Contact</a>
           </div>
         </div>
