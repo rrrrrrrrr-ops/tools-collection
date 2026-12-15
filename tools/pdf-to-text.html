@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF to Text Extractor Online — Tools Collection Inventory</title>
+  <meta name="description" content="Extract text from PDF files online for free right in your browser with page markers, copy to clipboard, TXT download, and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online PDF to Text Extractor</h1>
+      <p>Extract selectable text from PDF documents page by page right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="pdfInput"><strong>Select a PDF File:</strong></label>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label><input type="checkbox" id="includePageHeaders" checked /> Include page headers</label>
+        <button type="button" class="btn" id="extractBtn" disabled>Extract Text</button>
+        <button type="button" class="btn" id="copyBtn" disabled>Copy Text</button>
+        <button type="button" class="btn" id="downloadBtn" disabled>Download .TXT</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="textOutput"><strong>Extracted PDF Text:</strong></label>
+        <textarea id="textOutput" rows="12" readonly placeholder="Extracted text from your PDF will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a PDF file above to extract its text locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Extract Text from a PDF in Your Browser</h2>
+      <p>Pulling text out of reports, receipts, ebooks, or invoices makes it easy to search, edit, or reuse content without uploading sensitive PDFs to a remote server. Everything runs locally in your browser via PDF.js.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select a <code>.pdf</code> file from your device.</li>
+        <li>Toggle <strong>Include page headers</strong> if you want clear page breaks between pages.</li>
+        <li>Tap <strong>Extract Text</strong>, then tap <strong>Copy Text</strong> or <strong>Download .TXT</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my PDF files uploaded to any server?</strong> No. PDF parsing and text extraction run 100% locally inside your browser.</p>
+      <p><strong>What if a PDF is a scanned image with no selectable text?</strong> Scanned image-only PDFs contain pictures rather than embedded text layers, so OCR is needed for scanned pages.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.min.mjs";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.worker.min.mjs";
+
+    const pdfInput = document.getElementById("pdfInput");
+    const includePageHeaders = document.getElementById("includePageHeaders");
+    const extractBtn = document.getElementById("extractBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const textOutput = document.getElementById("textOutput");
+    const statusText = document.getElementById("statusText");
+
+    let currentFile = null;
+
+    pdfInput.addEventListener("change", () => {
+      const file = pdfInput.files && pdfInput.files[0];
+      if (!file) {
+        currentFile = null;
+        extractBtn.disabled = true;
+        return;
+      }
+      currentFile = file;
+      extractBtn.disabled = false;
+      statusText.textContent = `Selected "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Tap Extract Text.`;
+    });
+
+    extractBtn.addEventListener("click", async () => {
+      if (!currentFile) return;
+
+      try {
+        extractBtn.disabled = true;
+        statusText.textContent = "Reading PDF pages locally...";
+
+        const data = new Uint8Array(await currentFile.arrayBuffer());
+        const loadingTask = pdfjsLib.getDocument({ data });
+        const pdfDoc = await loadingTask.promise;
+        const totalPages = pdfDoc.numPages;
+        const pageChunks = [];
+
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          statusText.textContent = `Extracting text from page ${pageNum} of ${totalPages}...`;
+          const page = await pdfDoc.getPage(pageNum);
+          const content = await page.getTextContent();
+          const lines = [];
+          let currentLine = "";
+
+          for (const item of content.items) {
+            if (!("str" in item)) continue;
+            currentLine += item.str;
+            if (item.hasEOL) {
+              lines.push(currentLine.trim());
+              currentLine = "";
+            }
+          }
+          if (currentLine.trim()) {
+            lines.push(currentLine.trim());
+          }
+
+          const pageText = lines.filter(Boolean).join("\n");
+          if (includePageHeaders.checked) {
+            pageChunks.push(`--- Page ${pageNum} ---\n${pageText}`);
+          } else if (pageText) {
+            pageChunks.push(pageText);
+          }
+        }
+
+        const combined = pageChunks.join("\n\n").trim();
+        textOutput.value = combined;
+        const hasText = combined.length > 0;
+        copyBtn.disabled = !hasText;
+        downloadBtn.disabled = !hasText;
+
+        statusText.textContent = hasText
+          ? `Extracted text from ${totalPages} ${totalPages === 1 ? "page" : "pages"} locally.`
+          : `Parsed ${totalPages} ${totalPages === 1 ? "page" : "pages"}, but no selectable text was found (may be scanned images).`;
+      } catch (err) {
+        textOutput.value = "";
+        copyBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusText.textContent = `Could not extract PDF text: ${err.message}`;
+      } finally {
+        extractBtn.disabled = !currentFile;
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!textOutput.value) return;
+      try {
+        await navigator.clipboard.writeText(textOutput.value);
+        statusText.textContent = "Extracted text copied to clipboard.";
+      } catch (err) {
+        textOutput.select();
+        document.execCommand("copy");
+        statusText.textContent = "Extracted text copied to clipboard.";
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!textOutput.value) return;
+      const baseName =
+        currentFile && currentFile.name
+          ? currentFile.name.replace(/\.pdf$/i, "")
+          : "extracted-pdf";
+      const blob = new Blob([textOutput.value], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      statusText.textContent = `Downloaded ${baseName}.txt.`;
+    });
+
+    clearBtn.addEventListener("click", () => {
+      pdfInput.value = "";
+      currentFile = null;
+      textOutput.value = "";
+      extractBtn.disabled = true;
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      statusText.textContent = "Cleared. Choose a PDF file above to extract text.";
+    });
+  </script>
+</body>
+</html>
