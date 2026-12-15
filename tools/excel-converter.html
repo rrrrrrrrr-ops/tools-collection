@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Excel to CSV & JSON Converter Online (XLSX / XLS) — Tools Collection Inventory</title>
+  <meta name="description" content="Convert Excel XLSX and XLS spreadsheets to CSV or JSON—or turn CSV and JSON into downloadable XLSX files—right in your browser with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Excel & Spreadsheet Converter</h1>
+      <p>Convert <code>.xlsx</code> and <code>.xls</code> spreadsheets to CSV or JSON—or export CSV/JSON to <code>.xlsx</code>—right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="sheetFileInput"><strong>Select a Spreadsheet (.XLSX, .XLS, or .CSV):</strong></label>
+        <input type="file" id="sheetFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="sheetSelect"><strong>Active Sheet:</strong></label>
+          <select id="sheetSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="">Default / New Sheet</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="exportFormatSelect"><strong>Convert Sheet To:</strong></label>
+          <select id="exportFormatSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="csv" selected>CSV (.csv)</option>
+            <option value="json">JSON (.json)</option>
+            <option value="xlsx">Excel Workbook (.xlsx)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="convertSheetBtn">Convert & Preview</button>
+        <button type="button" class="btn" id="copySheetBtn" disabled>Copy Output</button>
+        <button type="button" class="btn" id="downloadSheetBtn" disabled>Download File</button>
+        <button type="button" class="btn" id="clearSheetBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="sheetDataBox"><strong>Spreadsheet Data (CSV / JSON Preview or Paste CSV/JSON to Build .XLSX):</strong></label>
+        <textarea id="sheetDataBox" rows="10" placeholder='Paste CSV rows or a JSON array like [{"item":"Notebook","qty":3}] to export as .xlsx, or upload an .xlsx/.xls file above...' style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Choose an .xlsx/.xls/.csv file or paste CSV/JSON data above to convert locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert Excel Spreadsheets, CSV, and JSON in Your Browser</h2>
+      <p>Moving tabular data between Excel workbooks, CSV exports, and JSON payloads is a daily task for analysts, developers, and operations teams. Everything runs locally in your browser using SheetJS.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> file—or paste CSV/JSON text directly into the data box.</li>
+        <li>Pick the worksheet if your workbook has multiple tabs, then choose <strong>CSV</strong>, <strong>JSON</strong>, or <strong>Excel Workbook (.xlsx)</strong>.</li>
+        <li>Tap <strong>Convert & Preview</strong>, then copy the text or download the converted file.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my spreadsheets uploaded to any server?</strong> No. Workbook parsing and file generation run 100% locally in your browser.</p>
+      <p><strong>Can I create an <code>.xlsx</code> file from JSON or CSV without Excel installed?</strong> Yes. Paste a JSON array of objects or CSV rows, choose <strong>Excel Workbook (.xlsx)</strong>, tap <strong>Convert & Preview</strong>, and click <strong>Download File</strong>.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const sheetFileInput = document.getElementById("sheetFileInput");
+      const sheetSelect = document.getElementById("sheetSelect");
+      const exportFormatSelect = document.getElementById("exportFormatSelect");
+      const convertSheetBtn = document.getElementById("convertSheetBtn");
+      const copySheetBtn = document.getElementById("copySheetBtn");
+      const downloadSheetBtn = document.getElementById("downloadSheetBtn");
+      const clearSheetBtn = document.getElementById("clearSheetBtn");
+      const sheetDataBox = document.getElementById("sheetDataBox");
+      const statusText = document.getElementById("statusText");
+
+      let loadedWorkbook = null;
+      let loadedFileName = "spreadsheet";
+      let latestXlsxBytes = null;
+
+      function populateSheets(wb) {
+        sheetSelect.innerHTML = "";
+        if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Default / New Sheet";
+          sheetSelect.appendChild(opt);
+          return;
+        }
+        wb.SheetNames.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sheetSelect.appendChild(opt);
+        });
+      }
+
+      function buildWorkbookFromText(rawText) {
+        const trimmed = rawText.trim();
+        if (!trimmed) return null;
+
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          const parsed = JSON.parse(trimmed);
+          const rows = Array.isArray(parsed) ? parsed : [parsed];
+          const ws = window.XLSX.utils.json_to_sheet(rows);
+          const wb = window.XLSX.utils.book_new();
+          window.XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+          return wb;
+        }
+
+        const wbFromCsv = window.XLSX.read(trimmed, { type: "string" });
+        return wbFromCsv;
+      }
+
+      sheetFileInput.addEventListener("change", async () => {
+        const file = sheetFileInput.files && sheetFileInput.files[0];
+        if (!file) return;
+        if (!window.XLSX) {
+          statusText.textContent = "Spreadsheet library failed to load. Check your connection and refresh.";
+          return;
+        }
+
+        try {
+          loadedFileName = file.name.replace(/\.(xlsx|xls|csv)$/i, "") || "spreadsheet";
+          const buffer = await file.arrayBuffer();
+          loadedWorkbook = window.XLSX.read(new Uint8Array(buffer), { type: "array" });
+          populateSheets(loadedWorkbook);
+
+          const firstSheetName = loadedWorkbook.SheetNames[0];
+          const ws = loadedWorkbook.Sheets[firstSheetName];
+          sheetDataBox.value = window.XLSX.utils.sheet_to_csv(ws);
+          latestXlsxBytes = null;
+          copySheetBtn.disabled = !sheetDataBox.value;
+          downloadSheetBtn.disabled = false;
+          statusText.textContent = `Loaded "${file.name}" (${loadedWorkbook.SheetNames.length} sheet${
+            loadedWorkbook.SheetNames.length === 1 ? "" : "s"
+          }). Ready to convert.`;
+        } catch (err) {
+          statusText.textContent = `Could not read spreadsheet: ${err.message}`;
+        }
+      });
+
+      sheetSelect.addEventListener("change", () => {
+        if (!loadedWorkbook || !sheetSelect.value) return;
+        const ws = loadedWorkbook.Sheets[sheetSelect.value];
+        if (!ws) return;
+        const fmt = exportFormatSelect.value;
+        sheetDataBox.value =
+          fmt === "json"
+            ? JSON.stringify(window.XLSX.utils.sheet_to_json(ws), null, 2)
+            : window.XLSX.utils.sheet_to_csv(ws);
+        copySheetBtn.disabled = !sheetDataBox.value;
+        downloadSheetBtn.disabled = false;
+      });
+
+      convertSheetBtn.addEventListener("click", () => {
+        if (!window.XLSX) {
+          statusText.textContent = "Spreadsheet library failed to load. Check your connection and refresh.";
+          return;
+        }
+
+        const fmt = exportFormatSelect.value;
+
+        try {
+          if (loadedWorkbook && sheetSelect.value && loadedWorkbook.Sheets[sheetSelect.value]) {
+            const ws = loadedWorkbook.Sheets[sheetSelect.value];
+            if (fmt === "json") {
+              sheetDataBox.value = JSON.stringify(window.XLSX.utils.sheet_to_json(ws), null, 2);
+              latestXlsxBytes = null;
+              copySheetBtn.disabled = !sheetDataBox.value;
+              downloadSheetBtn.disabled = !sheetDataBox.value;
+              statusText.textContent = `Converted sheet "${sheetSelect.value}" to JSON.`;
+              return;
+            }
+            if (fmt === "csv") {
+              sheetDataBox.value = window.XLSX.utils.sheet_to_csv(ws);
+              latestXlsxBytes = null;
+              copySheetBtn.disabled = !sheetDataBox.value;
+              downloadSheetBtn.disabled = !sheetDataBox.value;
+              statusText.textContent = `Converted sheet "${sheetSelect.value}" to CSV.`;
+              return;
+            }
+          }
+
+          const wb = buildWorkbookFromText(sheetDataBox.value);
+          if (!wb || !wb.SheetNames.length) {
+            statusText.textContent = "Upload a spreadsheet or paste CSV/JSON rows first.";
+            return;
+          }
+
+          const activeName = sheetSelect.value && wb.Sheets[sheetSelect.value] ? sheetSelect.value : wb.SheetNames[0];
+          const ws = wb.Sheets[activeName];
+
+          if (fmt === "json") {
+            sheetDataBox.value = JSON.stringify(window.XLSX.utils.sheet_to_json(ws), null, 2);
+            latestXlsxBytes = null;
+            copySheetBtn.disabled = !sheetDataBox.value;
+            downloadSheetBtn.disabled = !sheetDataBox.value;
+            statusText.textContent = "Converted data to JSON.";
+          } else if (fmt === "csv") {
+            sheetDataBox.value = window.XLSX.utils.sheet_to_csv(ws);
+            latestXlsxBytes = null;
+            copySheetBtn.disabled = !sheetDataBox.value;
+            downloadSheetBtn.disabled = !sheetDataBox.value;
+            statusText.textContent = "Converted data to CSV.";
+          } else {
+            latestXlsxBytes = window.XLSX.write(wb, { bookType: "xlsx", type: "array" });
+            downloadSheetBtn.disabled = false;
+            copySheetBtn.disabled = !sheetDataBox.value;
+            statusText.textContent = "Built .xlsx workbook in memory. Tap Download File to save.";
+          }
+        } catch (err) {
+          statusText.textContent = `Conversion error: ${err.message}`;
+        }
+      });
+
+      copySheetBtn.addEventListener("click", async () => {
+        if (!sheetDataBox.value) return;
+        try {
+          await navigator.clipboard.writeText(sheetDataBox.value);
+          statusText.textContent = "Output copied to clipboard.";
+        } catch (err) {
+          sheetDataBox.select();
+          document.execCommand("copy");
+          statusText.textContent = "Output copied to clipboard.";
+        }
+      });
+
+      downloadSheetBtn.addEventListener("click", () => {
+        const fmt = exportFormatSelect.value;
+
+        if (fmt === "xlsx") {
+          let bytes = latestXlsxBytes;
+          if (!bytes) {
+            try {
+              const wb =
+                loadedWorkbook || buildWorkbookFromText(sheetDataBox.value);
+              if (!wb) {
+                statusText.textContent = "Nothing available to export as .xlsx.";
+                return;
+              }
+              bytes = window.XLSX.write(wb, { bookType: "xlsx", type: "array" });
+            } catch (err) {
+              statusText.textContent = `Could not generate .xlsx: ${err.message}`;
+              return;
+            }
+          }
+          const blob = new Blob([bytes], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${loadedFileName}.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          statusText.textContent = `Downloaded ${loadedFileName}.xlsx.`;
+          return;
+        }
+
+        if (!sheetDataBox.value) {
+          statusText.textContent = "Convert data first to download.";
+          return;
+        }
+
+        const isJson = fmt === "json";
+        const blob = new Blob([sheetDataBox.value], {
+          type: isJson ? "application/json;charset=utf-8;" : "text/csv;charset=utf-8;"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${loadedFileName}.${isJson ? "json" : "csv"}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        statusText.textContent = `Downloaded ${loadedFileName}.${isJson ? "json" : "csv"}.`;
+      });
+
+      clearSheetBtn.addEventListener("click", () => {
+        sheetFileInput.value = "";
+        loadedWorkbook = null;
+        loadedFileName = "spreadsheet";
+        latestXlsxBytes = null;
+        populateSheets(null);
+        sheetDataBox.value = "";
+        copySheetBtn.disabled = true;
+        downloadSheetBtn.disabled = true;
+        statusText.textContent = "Cleared. Select a spreadsheet or paste CSV/JSON above.";
+      });
+    })();
+  </script>
+</body>
+</html>
