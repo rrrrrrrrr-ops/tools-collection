@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Unix Timestamp Converter Online (Epoch to Date & Back) — Tools Collection Inventory</title>
+  <meta name="description" content="Convert Unix epoch timestamps in seconds or milliseconds to human-readable UTC and local dates—or convert dates to Unix timestamps—right in your browser." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online Unix Timestamp Converter</h1>
+      <p>Convert Unix epoch timestamps (seconds or milliseconds) to human-readable dates, or turn any date and time into Unix timestamps locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="margin-bottom: 12px;">
+        <button type="button" class="btn" id="nowBtn">Use Current Time (Now)</button>
+        <span id="liveClock" style="font-family:monospace; color:var(--muted);"></span>
+      </div>
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="timestampInput"><strong>Unix Timestamp:</strong></label>
+          <input type="text" id="timestampInput" placeholder="e.g. 1765789200 or 1765789200000" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem;" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="unitSelect"><strong>Timestamp Unit:</strong></label>
+          <select id="unitSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="auto" selected>Auto-detect (10 digits = sec, 13+ = ms)</option>
+            <option value="seconds">Seconds (10 digits)</option>
+            <option value="milliseconds">Milliseconds (13 digits)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="tsToDateBtn">Timestamp to Date</button>
+      </div>
+
+      <div id="tsResultBox" style="margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-family: monospace; font-size: 0.9rem; line-height: 1.6; display: none;"></div>
+
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 18px 0;" />
+
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="dateInput"><strong>Local Date & Time:</strong></label>
+          <input type="datetime-local" id="dateInput" step="1" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem;" />
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button type="button" class="btn" id="dateToTsBtn">Date to Timestamp</button>
+        <button type="button" class="btn" id="copyTsBtn">Copy Seconds</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div id="dateResultBox" style="margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-family: monospace; font-size: 0.9rem; line-height: 1.6; display: none;"></div>
+
+      <p class="status-text" id="statusText">Enter a Unix timestamp or pick a date and time above to convert.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert Unix Timestamps and Dates in Your Browser</h2>
+      <p>Unix timestamps count seconds (or milliseconds in JavaScript) since <strong>January 1, 1970 00:00:00 UTC</strong>. Converting between epoch numbers and readable timestamps helps debug logs, APIs, and database records without sending data to a server.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Paste a 10-digit (seconds) or 13-digit (milliseconds) Unix timestamp and tap <strong>Timestamp to Date</strong> to view UTC, ISO 8601, and your local timezone.</li>
+        <li>Or choose a date and time in the <strong>Local Date & Time</strong> field and tap <strong>Date to Timestamp</strong> to get both seconds and milliseconds.</li>
+        <li>Tap <strong>Use Current Time (Now)</strong> anytime to inspect the live epoch value.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are timestamps or dates sent to any server?</strong> No. All conversions run 100% locally in JavaScript inside your browser.</p>
+      <p><strong>How do I tell seconds apart from milliseconds?</strong> Standard Unix timestamps in seconds are currently 10 digits long, while millisecond timestamps (like JavaScript's <code>Date.now()</code>) are 13 digits long.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const nowBtn = document.getElementById("nowBtn");
+      const liveClock = document.getElementById("liveClock");
+      const timestampInput = document.getElementById("timestampInput");
+      const unitSelect = document.getElementById("unitSelect");
+      const tsToDateBtn = document.getElementById("tsToDateBtn");
+      const tsResultBox = document.getElementById("tsResultBox");
+      const dateInput = document.getElementById("dateInput");
+      const dateToTsBtn = document.getElementById("dateToTsBtn");
+      const copyTsBtn = document.getElementById("copyTsBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const dateResultBox = document.getElementById("dateResultBox");
+      const statusText = document.getElementById("statusText");
+
+      let lastSeconds = "";
+
+      function toLocalInputValue(dateObj) {
+        const pad = (n) => String(n).padStart(2, "0");
+        const yyyy = dateObj.getFullYear();
+        const mm = pad(dateObj.getMonth() + 1);
+        const dd = pad(dateObj.getDate());
+        const hh = pad(dateObj.getHours());
+        const mi = pad(dateObj.getMinutes());
+        const ss = pad(dateObj.getSeconds());
+        return `${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}`;
+      }
+
+      function renderFromMs(ms, sourceLabel) {
+        const dateObj = new Date(ms);
+        if (Number.isNaN(dateObj.getTime())) {
+          tsResultBox.style.display = "none";
+          statusText.textContent = "Invalid timestamp value.";
+          return;
+        }
+
+        const sec = Math.floor(ms / 1000);
+        const msRounded = Math.round(ms);
+        lastSeconds = String(sec);
+
+        tsResultBox.innerHTML = [
+          `<div><strong>UTC / GMT:</strong> ${dateObj.toUTCString()}</div>`,
+          `<div><strong>ISO 8601:</strong> ${dateObj.toISOString()}</div>`,
+          `<div><strong>Local Time:</strong> ${dateObj.toLocaleString()}</div>`,
+          `<div><strong>Seconds:</strong> ${sec} &nbsp;|&nbsp; <strong>Milliseconds:</strong> ${msRounded}</div>`
+        ].join("");
+        tsResultBox.style.display = "block";
+        statusText.textContent = `Converted ${sourceLabel} into UTC, ISO, and local time.`;
+      }
+
+      function convertTimestamp() {
+        const raw = timestampInput.value.trim();
+        if (!raw) {
+          tsResultBox.style.display = "none";
+          statusText.textContent = "Enter a Unix timestamp first.";
+          return;
+        }
+
+        const num = Number(raw);
+        if (!Number.isFinite(num)) {
+          tsResultBox.style.display = "none";
+          statusText.textContent = "Timestamp must be a valid number.";
+          return;
+        }
+
+        let mode = unitSelect.value;
+        if (mode === "auto") {
+          const digitsOnly = raw.replace(/^[+-]/, "").split(".")[0];
+          mode = digitsOnly.length >= 13 || Math.abs(num) >= 1e11 ? "milliseconds" : "seconds";
+        }
+
+        const ms = mode === "milliseconds" ? num : num * 1000;
+        renderFromMs(ms, `${mode === "milliseconds" ? "millisecond" : "second"} timestamp (${raw})`);
+      }
+
+      function convertDate() {
+        const val = dateInput.value;
+        if (!val) {
+          dateResultBox.style.display = "none";
+          statusText.textContent = "Choose a date and time first.";
+          return;
+        }
+
+        const dateObj = new Date(val);
+        if (Number.isNaN(dateObj.getTime())) {
+          dateResultBox.style.display = "none";
+          statusText.textContent = "Could not parse that date/time.";
+          return;
+        }
+
+        const ms = dateObj.getTime();
+        const sec = Math.floor(ms / 1000);
+        lastSeconds = String(sec);
+        timestampInput.value = String(sec);
+
+        dateResultBox.innerHTML = [
+          `<div><strong>Unix Seconds:</strong> ${sec}</div>`,
+          `<div><strong>Unix Milliseconds:</strong> ${ms}</div>`,
+          `<div><strong>ISO 8601 (UTC):</strong> ${dateObj.toISOString()}</div>`
+        ].join("");
+        dateResultBox.style.display = "block";
+        statusText.textContent = `Converted date to Unix timestamp: ${sec}s (${ms}ms).`;
+      }
+
+      function setNow() {
+        const now = new Date();
+        const sec = Math.floor(now.getTime() / 1000);
+        timestampInput.value = String(sec);
+        dateInput.value = toLocalInputValue(now);
+        renderFromMs(now.getTime(), "current time");
+      }
+
+      nowBtn.addEventListener("click", setNow);
+      tsToDateBtn.addEventListener("click", convertTimestamp);
+      dateToTsBtn.addEventListener("click", convertDate);
+
+      copyTsBtn.addEventListener("click", async () => {
+        const textToCopy = lastSeconds || timestampInput.value.trim();
+        if (!textToCopy) {
+          statusText.textContent = "No timestamp available to copy yet.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          statusText.textContent = `Copied timestamp (${textToCopy}) to clipboard.`;
+        } catch (err) {
+          statusText.textContent = `Timestamp: ${textToCopy}`;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        timestampInput.value = "";
+        dateInput.value = "";
+        tsResultBox.style.display = "none";
+        dateResultBox.style.display = "none";
+        lastSeconds = "";
+        statusText.textContent = "Cleared. Enter a Unix timestamp or pick a date and time above.";
+      });
+
+      setInterval(() => {
+        liveClock.textContent = `Now: ${Math.floor(Date.now() / 1000)}s`;
+      }, 1000);
+      liveClock.textContent = `Now: ${Math.floor(Date.now() / 1000)}s`;
+      setNow();
+    })();
+  </script>
+</body>
+</html>
