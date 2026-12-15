@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free DOCX to HTML & Text Converter Online — Tools Collection Inventory</title>
+  <meta name="description" content="Convert Microsoft Word DOCX files into clean HTML or plain text online for free right in your browser with copy and download options and zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.11.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online DOCX to HTML & Text Reader</h1>
+      <p>Convert <code>.docx</code> Word documents into clean HTML or plain text right in your browser with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <label for="docxInput"><strong>Select a Word (.DOCX) File:</strong></label>
+        <input type="file" id="docxInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding:10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);" />
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label for="modeSelect"><strong>Output Format:</strong></label>
+        <select id="modeSelect" style="padding:8px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+          <option value="html" selected>Clean HTML</option>
+          <option value="text">Plain Text</option>
+        </select>
+
+        <button type="button" class="btn" id="convertBtn" disabled>Convert Document</button>
+        <button type="button" class="btn" id="copyBtn" disabled>Copy Output</button>
+        <button type="button" class="btn" id="downloadBtn" disabled>Download File</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="outputArea"><strong>Converted Output:</strong></label>
+        <textarea id="outputArea" rows="10" readonly placeholder="Converted HTML or plain text will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Choose a .docx file above to extract HTML or plain text locally.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Convert DOCX Files to HTML or Plain Text in Your Browser</h2>
+      <p>Extracting clean semantic HTML or plain text from a <code>.docx</code> document makes it easy to paste articles into a CMS, inspect document text, or repurpose content without uploading files to external servers.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Select a <code>.docx</code> file from your device.</li>
+        <li>Choose <strong>Clean HTML</strong> for headings, lists, and paragraphs or <strong>Plain Text</strong> to strip formatting.</li>
+        <li>Tap <strong>Convert Document</strong>, then <strong>Copy Output</strong> or <strong>Download File</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are my Word documents sent to any server?</strong> No. Document parsing runs 100% locally in your browser using <code>mammoth</code>.</p>
+      <p><strong>Why only <code>.docx</code> instead of older binary <code>.doc</code> files?</strong> Modern <code>.docx</code> files use an XML/ZIP package format that browser JavaScript libraries read reliably without server conversion.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const docxInput = document.getElementById("docxInput");
+      const modeSelect = document.getElementById("modeSelect");
+      const convertBtn = document.getElementById("convertBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const outputArea = document.getElementById("outputArea");
+      const statusText = document.getElementById("statusText");
+
+      let currentFile = null;
+      let lastMode = "html";
+
+      docxInput.addEventListener("change", () => {
+        const file = docxInput.files && docxInput.files[0];
+        if (!file) {
+          currentFile = null;
+          convertBtn.disabled = true;
+          return
