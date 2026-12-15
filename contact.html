@@ -3,27 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Us — AllInOneTools</title>
-  <meta name="description" content="Contact AllInOneTools to suggest a new free online tool, report a bug, or ask questions." />
-  <link rel="stylesheet" href="./assets/css/style.css" />
+  <title>Contact — Tools Collection Inventory</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
-  <div id="site-header"></div>
+  <main style="max-width: 720px; margin: 48px auto; padding: 0 20px;">
+    <h1>Contact Tools Collection Inventory</h1>
+    <p>
+      Have feedback, a bug report, or a request for a browser utility? Send a message below
+      and it will go straight to our inbox without exposing a personal email address on the site.
+    </p>
 
-  <main class="container">
-    <section class="seo-guide">
-      <h1>Contact Us</h1>
-      <p>Have an idea for a new online tool, found a bug on mobile or desktop, or want to get in touch? We would love to hear from you.</p>
+    <form action="https://api.web3forms.com/submit" method="POST" style="display: grid; gap: 16px; margin-top: 24px;">
+      <input type="hidden" name="access_key" value="e7937895-68b3-4abc-b22d-3a8a1db29122" />
+      <input type="hidden" name="subject" value="New message from Tools Collection Inventory" />
+      <input type="hidden" name="redirect" value="https://tools-collection.staticinventory.workers.dev/contact.html?sent=1" />
 
-      <h2>Email Support</h2>
-      <p>Send us an email anytime at: <strong style="color: var(--accent);">support@toolscollection.example</strong></p>
+      <label style="display: grid; gap: 6px;">
+        <span>Name</span>
+        <input type="text" name="name" required />
+      </label>
 
-      <h2>Suggest a Tool</h2>
-      <p>We regularly add new browser-based utilities based on visitor requests. Let us know what file converter, calculator, or media editor you want to see next.</p>
-    </section>
+      <label style="display: grid; gap: 6px;">
+        <span>Your Email</span>
+        <input type="email" name="email" required />
+      </label>
+
+      <label style="display: grid; gap: 6px;">
+        <span>Message</span>
+        <textarea name="message" rows="6" required></textarea>
+      </label>
+
+      <button type="submit">Send Message</button>
+    </form>
+
+    <p id="sent-notice" style="display: none; margin-top: 20px; font-weight: 600;">
+      Thanks — your message was submitted.
+    </p>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="./assets/js/layout.js"></script>
+  <footer id="site-footer"></footer>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    if (new URLSearchParams(window.location.search).get("sent") === "1") {
+      const notice = document.getElementById("sent-notice");
+      if (notice) notice.style.display = "block";
+    }
+  </script>
 </body>
 </html>
