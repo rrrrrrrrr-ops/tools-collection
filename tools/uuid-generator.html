@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free UUID v4 Generator Online (Single & Bulk) — Tools Collection Inventory</title>
+  <meta name="description" content="Generate single or bulk UUID v4 identifiers online for free right in your browser using cryptographic randomness with zero server uploads." />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Free Online UUID v4 Generator</h1>
+      <p>Generate one or bulk UUID v4 identifiers right in your browser using cryptographically strong randomness with zero server uploads.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="tool-box">
+      <div class="controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="countInput"><strong>Quantity (1–500):</strong></label>
+          <input type="number" id="countInput" min="1" max="500" value="5" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem;" />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="caseSelect"><strong>Letter Case:</strong></label>
+          <select id="caseSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="lower" selected>Lowercase</option>
+            <option value="upper">Uppercase</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="quoteSelect"><strong>Line Format:</strong></label>
+          <select id="quoteSelect" style="width:100%; padding:10px 12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border);">
+            <option value="plain" selected>Plain lines</option>
+            <option value="double">"Double quoted" + comma</option>
+            <option value="single">'Single quoted' + comma</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <label><input type="checkbox" id="stripHyphens" /> Remove hyphens</label>
+        <button type="button" class="btn" id="generateBtn">Generate UUIDs</button>
+        <button type="button" class="btn" id="copyBtn">Copy UUIDs</button>
+        <button type="button" class="btn" id="clearBtn" style="background:#ef4444; color:#fff;">Clear</button>
+      </div>
+
+      <div class="controls" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
+        <label for="uuidOutput"><strong>Generated UUIDs:</strong></label>
+        <textarea id="uuidOutput" rows="8" readonly placeholder="Generated UUIDs will appear here..." style="width:100%; padding:12px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); font-family:monospace; font-size:0.95rem; line-height:1.5;"></textarea>
+      </div>
+
+      <p class="status-text" id="statusText">Choose quantity and formatting options above, then tap Generate UUIDs.</p>
+    </section>
+
+    <div class="ad-slot" aria-label="Advertisement"></div>
+
+    <section class="seo-guide">
+      <h2>How to Generate UUID v4 Identifiers in Your Browser</h2>
+      <p>Universally unique identifiers (UUID v4) are widely used for database keys, test fixtures, request IDs, and API tokens where collision probability needs to be negligible. Everything runs locally in your browser.</p>
+
+      <h3>Step-by-Step Guide</h3>
+      <ul>
+        <li>Enter how many UUIDs you need (between 1 and 500).</li>
+        <li>Pick lowercase or uppercase letters, toggle hyphens, or format lines with quotes and commas for code arrays or SQL lists.</li>
+        <li>Tap <strong>Generate UUIDs</strong> and then <strong>Copy UUIDs</strong>.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Are generated UUIDs logged or sent to a server?</strong> No. Generation happens 100% locally using the browser's cryptographic random generator.</p>
+      <p><strong>What makes a UUID version 4?</strong> Standard UUID v4 sets the version nibble to <code>4</code> and the variant bits to RFC 4122 (<code>8</code>, <code>9</code>, <code>a</code>, or <code>b</code>) while filling the remaining bits randomly.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const countInput = document.getElementById("countInput");
+      const caseSelect = document.getElementById("caseSelect");
+      const quoteSelect = document.getElementById("quoteSelect");
+      const stripHyphens = document.getElementById("stripHyphens");
+      const generateBtn = document.getElementById("generateBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const uuidOutput = document.getElementById("uuidOutput");
+      const statusText = document.getElementById("statusText");
+
+      function createUuidV4() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      }
+
+      function formatUuid(uuid, idx, total) {
+        let out = stripHyphens.checked ? uuid.replace(/-/g, "") : uuid;
+        out = caseSelect.value === "upper" ? out.toUpperCase() : out.toLowerCase();
+
+        const mode = quoteSelect.value;
+        if (mode === "double") {
+          return `"${out}"${idx < total - 1 ? "," : ""}`;
+        }
+        if (mode === "single") {
+          return `'${out}'${idx < total - 1 ? "," : ""}`;
+        }
+        return out;
+      }
+
+      function generate() {
+        let count = parseInt(countInput.value, 10);
+        if (!Number.isFinite(count) || count < 1) count = 1;
+        if (count > 500) count = 500;
+        countInput.value = String(count);
+
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          list.push(formatUuid(createUuidV4(), i, count));
+        }
+
+        uuidOutput.value = list.join("\n");
+        statusText.textContent = `Generated ${count} UUID v4 ${count === 1 ? "identifier" : "identifiers"} locally.`;
+      }
+
+      generateBtn.addEventListener("click", generate);
+
+      copyBtn.addEventListener("click", async () => {
+        if (!uuidOutput.value) {
+          statusText.textContent = "Generate UUIDs first.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(uuidOutput.value);
+          statusText.textContent = "UUIDs copied to clipboard.";
+        } catch (err) {
+          uuidOutput.select();
+          document.execCommand("copy");
+          statusText.textContent = "UUIDs copied to clipboard.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        uuidOutput.value = "";
+        statusText.textContent = "Cleared. Tap Generate UUIDs to create new ones.";
+      });
+
+      generate();
+    })();
+  </script>
+</body>
+</html>
