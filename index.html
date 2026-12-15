@@ -3,37 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tools Collection Inventory — Free Online Browser Tools</title>
-  <meta name="description" content="Tools Collection Inventory: free online utilities for video, audio, images, PDFs, and ZIP files running directly in your browser." />
-  <link rel="stylesheet" href="./assets/css/style.css" />
+  <title>Tools Collection Inventory — Free Online Browser Tools (Zero Uploads)</title>
+  <meta name="description" content="Free online browser utilities for images, PDFs, QR codes, text, JSON/CSV, hashes, UUIDs, timestamps, and code formatting with zero server uploads." />
+  <link rel="stylesheet" href="assets/css/style.css" />
   <style>
-    .filter-row {
+    .filter-bar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 8px;
     }
-    .filter-btn {
-      padding: 7px 14px;
+    .search-input {
+      flex: 1 1 240px;
+      min-width: 200px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-btn {
+      padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.86rem;
+      background: var(--card, var(--bg));
+      color: var(--text);
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 700;
+    .pill-btn.active {
+      background: var(--accent, #2563eb);
+      color: #fff;
+      border-color: var(--accent, #2563eb);
     }
-    .open-label {
-      font-size: 0.85rem;
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card, var(--bg));
+      text-decoration: none;
+      color: inherit;
+    }
+    .tool-card:hover {
+      border-color: var(--accent, #2563eb);
+    }
+    .tool-cat {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .tool-title {
+      margin: 2px 0 6px;
+      font-size: 1.05rem;
+    }
+    .tool-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .tool-cta {
+      font-size: 0.88rem;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--accent, #2563eb);
     }
   </style>
 </head>
@@ -41,98 +92,313 @@
   <div id="site-header"></div>
 
   <main class="container">
-    <section class="hero">
-      <h1>All Online Tools in One Place — Free Forever</h1>
-      <p>Tap any tool box below to open it. Everything runs directly in your browser at $0 server cost with zero file uploads.</p>
-      <input
-        type="search"
-        id="toolSearch"
-        class="search-input"
-        placeholder="Search tools (video, audio, image, pdf, zip, shorts...)"
-        aria-label="Search tools"
-      />
-      <div class="filter-row" id="categoryFilters">
-        <button type="button" class="filter-btn active" data-category="all">All</button>
-        <button type="button" class="filter-btn" data-category="Video & Audio">Video &amp; Audio</button>
-        <button type="button" class="filter-btn" data-category="Image & AI">Image &amp; AI</button>
-        <button type="button" class="filter-btn" data-category="Files & PDF">Files &amp; PDF</button>
-      </div>
+    <section class="hero" style="padding-bottom: 12px;">
+      <h1>Tools Collection Inventory</h1>
+      <p>Fast, free browser tools for images, PDFs, text, data conversion, and developer tasks—running 100% locally with zero server uploads and $0 server cost.</p>
     </section>
 
     <div class="ad-slot" aria-label="Advertisement"></div>
 
-    <h2 class="section-title">Available Tool Boxes</h2>
-
-    <section class="tools-grid" id="toolsGrid">
-      <a class="tool-card" href="./tools/video-compressor.html" data-category="Video & Audio" data-name="video compressor shrink mp4 webm size">
-        <div>
-          <span class="tool-badge">Video &amp; Audio</span>
-          <h3>Video Compressor</h3>
-          <p>Reduce video file size directly in your browser before sharing or uploading.</p>
+    <section aria-label="Tool directory">
+      <div class="filter-bar">
+        <input type="search" id="toolSearch" class="search-input" placeholder="Search tools (e.g. PDF, image, JSON, hash, UUID)..." aria-label="Search tools" />
+        <div class="category-pills" id="categoryPills">
+          <button type="button" class="pill-btn active" data-category="all">All</button>
+          <button type="button" class="pill-btn" data-category="Image & Media">Image & Media</button>
+          <button type="button" class="pill-btn" data-category="PDF & Files">PDF & Files</button>
+          <button type="button" class="pill-btn" data-category="Text & QR">Text & QR</button>
+          <button type="button" class="pill-btn" data-category="Data & Dev">Data & Dev</button>
+          <button type="button" class="pill-btn" data-category="Math & Time">Math & Time</button>
         </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+      </div>
 
-      <a class="tool-card" href="./tools/audio-extractor.html" data-category="Video & Audio" data-name="audio extractor video to mp3 sound rip">
-        <div>
-          <span class="tool-badge">Video &amp; Audio</span>
-          <h3>Audio Extractor</h3>
-          <p>Extract audio tracks from video files locally without uploading your media.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+      <p class="status-text" id="directoryCount">Showing tools in your collection.</p>
 
-      <a class="tool-card" href="./tools/video-to-shorts.html" data-category="Video & Audio" data-name="long video to shorts vertical 9:16 cutter captions">
-        <div>
-          <span class="tool-badge">Video &amp; Audio</span>
-          <h3>Video to Shorts Cutter</h3>
-          <p>Cut clips, reframe to 9:16 vertical format, and add captions in your browser.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+      <div class="tools-grid" id="toolsGrid">
+        <!-- Image & Media -->
+        <a class="tool-card" href="tools/image-compressor.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Image Compressor</h2>
+            <p class="tool-desc">Reduce JPG, PNG, and WebP file sizes locally in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
 
-      <a class="tool-card" href="./tools/bg-remover.html" data-category="Image & AI" data-name="background remover transparent png cutout photo">
-        <div>
-          <span class="tool-badge">Image &amp; AI</span>
-          <h3>Background Remover</h3>
-          <p>Remove photo backgrounds locally in your browser and save a clean PNG.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+        <a class="tool-card" href="tools/image-resizer.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Image Resizer</h2>
+            <p class="tool-desc">Resize images by exact pixels or percentage with aspect-ratio lock.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
 
-      <a class="tool-card" href="./tools/image-compressor.html" data-category="Image & AI" data-name="image compressor jpg png webp resize quality">
-        <div>
-          <span class="tool-badge">Image &amp; AI</span>
-          <h3>Image Compressor</h3>
-          <p>Compress JPG, PNG, and WebP images while keeping clear quality.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+        <a class="tool-card" href="tools/image-converter.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Image Format Converter</h2>
+            <p class="tool-desc">Convert between PNG, JPG, and WebP locally with quality control.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
 
-      <a class="tool-card" href="./tools/zip-extractor.html" data-category="Files & PDF" data-name="zip extractor unzip archive files browser">
-        <div>
-          <span class="tool-badge">Files &amp; PDF</span>
-          <h3>ZIP Extractor</h3>
-          <p>Browse and extract files inside ZIP archives right on your device.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+        <a class="tool-card" href="tools/bg-remover.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Background Remover</h2>
+            <p class="tool-desc">Remove or edit image backgrounds directly in the browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
 
-      <a class="tool-card" href="./tools/pdf-merger.html" data-category="Files & PDF" data-name="pdf merger combine join pdf documents">
-        <div>
-          <span class="tool-badge">Files &amp; PDF</span>
-          <h3>PDF Merger</h3>
-          <p>Combine multiple PDF files into one document in seconds with zero uploads.</p>
-        </div>
-        <span class="open-label">Open Tool &rarr;</span>
-      </a>
+        <a class="tool-card" href="tools/video-compressor.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Video Compressor</h2>
+            <p class="tool-desc">Shrink video file sizes locally without uploading raw footage.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
 
-      <a class="tool-card" href="./tools/qr-generator.html" data-category="files-pdf">
-        <span class="badge">Utilities & QR</span>
-        <h2>QR Code Generator</h2>
-        <p>Create scannable QR codes from links or text right in your browser and download PNGs locally.</p>
-        <span class="card-cta">Open Tool →</span>
-      </a>
+        <a class="tool-card" href="tools/video-to-shorts.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Video to Shorts Clipper</h2>
+            <p class="tool-desc">Trim short clips from videos right in your browser tab.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/audio-extractor.html" data-category="Image & Media">
+          <div>
+            <span class="tool-cat">Image & Media</span>
+            <h2 class="tool-title">Audio Extractor</h2>
+            <p class="tool-desc">Extract audio tracks from video files locally in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <!-- PDF & Files -->
+        <a class="tool-card" href="tools/pdf-merger.html" data-category="PDF & Files">
+          <div>
+            <span class="tool-cat">PDF & Files</span>
+            <h2 class="tool-title">PDF Merger</h2>
+            <p class="tool-desc">Combine multiple PDF documents into a single file locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/pdf-splitter.html" data-category="PDF & Files">
+          <div>
+            <span class="tool-cat">PDF & Files</span>
+            <h2 class="tool-title">PDF Splitter & Extractor</h2>
+            <p class="tool-desc">Extract specific pages or page ranges from a PDF locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/zip-extractor.html" data-category="PDF & Files">
+          <div>
+            <span class="tool-cat">PDF & Files</span>
+            <h2 class="tool-title">ZIP Extractor</h2>
+            <p class="tool-desc">Inspect and extract files from ZIP archives in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <!-- Text & QR -->
+        <a class="tool-card" href="tools/qr-generator.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">QR Code Generator</h2>
+            <p class="tool-desc">Create custom QR codes for URLs, text, and contact info.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/qr-reader.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">QR Code Reader</h2>
+            <p class="tool-desc">Scan and decode QR codes from uploaded images locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/word-counter.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">Word & Character Counter</h2>
+            <p class="tool-desc">Count words, characters, sentences, and reading time live.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/case-converter.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">Case Converter</h2>
+            <p class="tool-desc">Switch text between UPPERCASE, lowercase, Title Case, and more.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/text-diff.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">Text Diff Checker</h2>
+            <p class="tool-desc">Compare two blocks of text or code line by line to spot changes.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/lorem-ipsum.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">Lorem Ipsum Generator</h2>
+            <p class="tool-desc">Generate placeholder paragraphs, sentences, or words fast.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/password-generator.html" data-category="Text & QR">
+          <div>
+            <span class="tool-cat">Text & QR</span>
+            <h2 class="tool-title">Password Generator</h2>
+            <p class="tool-desc">Create strong random passwords locally in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <!-- Data & Dev -->
+        <a class="tool-card" href="tools/json-formatter.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">JSON Formatter & Validator</h2>
+            <p class="tool-desc">Beautify, validate, and inspect JSON payloads locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/csv-to-json.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">CSV to JSON Converter</h2>
+            <p class="tool-desc">Convert CSV rows and columns into structured JSON locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/json-to-csv.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">JSON to CSV Converter</h2>
+            <p class="tool-desc">Turn JSON arrays into spreadsheet CSVs and download .csv files.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/code-formatter.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">CSS & JSON Minifier / Beautifier</h2>
+            <p class="tool-desc">Format or minify CSS and JSON locally with byte savings stats.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/html-encoder.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">HTML Entity Encoder / Decoder</h2>
+            <p class="tool-desc">Escape HTML characters into entities or decode entities to text.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/base64-tool.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">Base64 Encoder & Decoder</h2>
+            <p class="tool-desc">Encode or decode Base64 strings locally in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/url-encoder.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">URL Encoder & Decoder</h2>
+            <p class="tool-desc">Encode or decode URL query parameters and links cleanly.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/hash-generator.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">SHA-256 & SHA-512 Hash Generator</h2>
+            <p class="tool-desc">Generate SHA hashes for text or local files via Web Crypto.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/uuid-generator.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">UUID v4 Generator</h2>
+            <p class="tool-desc">Generate single or bulk UUID v4 identifiers locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/color-converter.html" data-category="Data & Dev">
+          <div>
+            <span class="tool-cat">Data & Dev</span>
+            <h2 class="tool-title">Color Converter (HEX / RGB / HSL)</h2>
+            <p class="tool-desc">Convert color formats and preview swatches in your browser.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <!-- Math & Time -->
+        <a class="tool-card" href="tools/unit-converter.html" data-category="Math & Time">
+          <div>
+            <span class="tool-cat">Math & Time</span>
+            <h2 class="tool-title">Unit Converter</h2>
+            <p class="tool-desc">Convert length, weight, temperature, and everyday units fast.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/age-calculator.html" data-category="Math & Time">
+          <div>
+            <span class="tool-cat">Math & Time</span>
+            <h2 class="tool-title">Age & Date Calculator</h2>
+            <p class="tool-desc">Calculate exact age in years, months, and days locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/percentage-calculator.html" data-category="Math & Time">
+          <div>
+            <span class="tool-cat">Math & Time</span>
+            <h2 class="tool-title">Percentage Calculator</h2>
+            <p class="tool-desc">Solve percentage changes, discounts, and ratios instantly.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+
+        <a class="tool-card" href="tools/unix-timestamp.html" data-category="Math & Time">
+          <div>
+            <span class="tool-cat">Math & Time</span>
+            <h2 class="tool-title">Unix Timestamp Converter</h2>
+            <p class="tool-desc">Convert Unix epoch seconds/milliseconds and dates locally.</p>
+          </div>
+          <span class="tool-cta">Open Tool &rarr;</span>
+        </a>
+      </div>
     </section>
 
     <div class="ad-slot" aria-label="Advertisement"></div>
@@ -140,36 +406,44 @@
 
   <div id="site-footer"></div>
 
-  <script src="./assets/js/layout.js"></script>
+  <script src="assets/js/layout.js"></script>
   <script>
     (function () {
       const searchInput = document.getElementById("toolSearch");
-      const filterButtons = document.querySelectorAll(".filter-btn");
-      const cards = document.querySelectorAll("#toolsGrid .tool-card");
+      const pills = Array.from(document.querySelectorAll(".pill-btn"));
+      const cards = Array.from(document.querySelectorAll(".tool-card"));
+      const countEl = document.getElementById("directoryCount");
+
       let activeCategory = "all";
 
       function filterTools() {
         const query = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
         cards.forEach((card) => {
-          const matchesCategory =
-            activeCategory === "all" || card.dataset.category === activeCategory;
-          const searchText =
-            (card.textContent + " " + (card.dataset.name || "")).toLowerCase();
-          const matchesQuery = !query || searchText.includes(query);
-          card.style.display = matchesCategory && matchesQuery ? "flex" : "none";
+          const cat = card.getAttribute("data-category") || "";
+          const text = card.textContent.toLowerCase();
+          const matchesCat = activeCategory === "all" || cat === activeCategory;
+          const matchesQuery = !query || text.includes(query);
+          const show = matchesCat && matchesQuery;
+          card.style.display = show ? "flex" : "none";
+          if (show) visible++;
         });
+
+        countEl.textContent = `Showing ${visible} of ${cards.length} tools.`;
       }
 
-      searchInput.addEventListener("input", filterTools);
-
-      filterButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          filterButtons.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeCategory = btn.dataset.category;
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          pills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          activeCategory = pill.getAttribute("data-category") || "all";
           filterTools();
         });
       });
+
+      searchInput.addEventListener("input", filterTools);
+      filterTools();
     })();
   </script>
 </body>
